@@ -30,15 +30,30 @@
   function fieldIssue(row) {
     const missing = fields.filter((field) => row[field] == null || row[field] === '');
     if (missing.length)
-      return ['missing', 'Donnée manquante', `Champ absent : ${missing.join(', ')}. Retrouver la valeur dans le catalogue.`];
-    if (!Number.isInteger(row.year) || fields.some((field) => field !== 'year' && typeof row[field] !== 'string'))
+      return [
+        'missing',
+        'Donnée manquante',
+        `Champ absent : ${missing.join(', ')}. Retrouver la valeur dans le catalogue.`,
+      ];
+    if (
+      !Number.isInteger(row.year) ||
+      fields.some((field) => field !== 'year' && typeof row[field] !== 'string')
+    )
       return ['type', 'Erreur de type', 'L’année doit être un entier et les autres champs du texte.'];
     if (!inPeriod(row.year))
       return ['range', 'Année hors limites', 'Le musée couvre uniquement la période 2006–2046.'];
     if (!rooms.has(row.room) || !['real', 'future'].includes(row.era))
-      return ['inconsistent', 'Catégorie inconnue', 'La salle ou le type d’archive n’existe pas dans le musée.'];
-    if ((row.era === 'future') !== (row.year > 2026))
-      return ['inconsistent', 'Époque incohérente', 'L’époque de l’archive doit correspondre à son année.'];
+      return [
+        'inconsistent',
+        'Catégorie inconnue',
+        'La salle ou le type d’archive n’existe pas dans le musée.',
+      ];
+    if ((row.era === 'future') !== row.year > 2026)
+      return [
+        'inconsistent',
+        'Époque incohérente',
+        'L’époque de l’archive doit correspondre à son année.',
+      ];
     return null;
   }
 
@@ -68,18 +83,34 @@
         });
       };
       if (conflict)
-        add('contradiction', 'Sources contradictoires', 'Le même identifiant désigne des lignes différentes. Vérifiez le catalogue.', { severity: 'critique' });
+        add(
+          'contradiction',
+          'Sources contradictoires',
+          'Le même identifiant désigne des lignes différentes. Vérifiez le catalogue.',
+          { severity: 'critique' },
+        );
       const issue = fieldIssue(row);
       if (issue) add(...issue);
       else if (!conflict && related.length && related[0] !== index)
-        add('duplicate', 'Doublon exact', 'Cette archive figure déjà dans les résultats et augmente artificiellement le compteur.', {
-          original_index: related[0],
-          proposal: { action: 'remove', new: null, reason: 'Retirer la ligne redondante en conservant l’archive d’origine.' },
-          impact: -1,
-        });
+        add(
+          'duplicate',
+          'Doublon exact',
+          'Cette archive figure déjà dans les résultats et augmente artificiellement le compteur.',
+          {
+            original_index: related[0],
+            proposal: {
+              action: 'remove',
+              new: null,
+              reason: 'Retirer la ligne redondante en conservant l’archive d’origine.',
+            },
+            impact: -1,
+          },
+        );
     });
     const affected = new Set(anomalies.map((anomaly) => anomaly.index));
-    const removable = new Set(anomalies.filter((anomaly) => anomaly.proposal).map((anomaly) => anomaly.index));
+    const removable = new Set(
+      anomalies.filter((anomaly) => anomaly.proposal).map((anomaly) => anomaly.index),
+    );
     const raw = calculate(rows);
     const estimate = calculate(rows.filter((_, index) => !removable.has(index)));
     return {
@@ -117,7 +148,8 @@
         if (copy.length >= maxRows) throw new Error('Limite de 200 lignes.');
         const added = { ...row };
         if (action === 'contradiction')
-          added.title = row.title === 'Version contradictoire' ? 'Autre version' : 'Version contradictoire';
+          added.title =
+            row.title === 'Version contradictoire' ? 'Autre version' : 'Version contradictoire';
         copy.push(added);
         break;
       }
@@ -129,5 +161,5 @@
 
   const engine = { validateRows, report, simulate };
   if (typeof module !== 'undefined') module.exports = engine;
-  else window.MemoriaDetectiveEngine = engine;
+  else globalThis.MemoriaDetectiveEngine = engine;
 })();

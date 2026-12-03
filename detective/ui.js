@@ -49,6 +49,7 @@
   }
 
   async function api(path, body) {
+    if (window.MemoriaRemoteAPI) return window.MemoriaRemoteAPI(path, body);
     if (window.MemoriaBrowserAPI) return window.MemoriaBrowserAPI(path, body);
     const options = { credentials: 'same-origin' };
     if (body !== undefined) {
@@ -70,8 +71,14 @@
 
   function renderSummary(report) {
     text('result', archiveCount(report.raw.value));
-    text('mode', modes[report.mode] || report.mode);
-    $('mode').hidden = embedded && report.mode === 'snapshot';
+    const hosted = Boolean(window.MemoriaRemoteAPI);
+    text(
+      'mode',
+      hosted && report.mode === 'snapshot'
+        ? 'Contrôle par le serveur Data Detective'
+        : modes[report.mode] || report.mode,
+    );
+    $('mode').hidden = embedded && report.mode === 'snapshot' && !hosted;
     text('context', report.context || '');
     text('resultid', `Réf. ${report.result_id} · version ${report.revision}`);
     text('quality', report.quality == null ? '—' : `${report.quality} %`);
@@ -354,7 +361,7 @@
       audit.storage === 'browser'
         ? 'Journal conservé dans ce navigateur · 500 événements récents maximum'
         : audit.integrity
-          ? 'Intégrité du journal vérifiée · 500 événements récents maximum'
+          ? 'Journal signé sur le serveur · intégrité vérifiée'
           : 'Attention : intégrité du journal compromise.',
     );
     renderHistory();

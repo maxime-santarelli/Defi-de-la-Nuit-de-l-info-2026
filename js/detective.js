@@ -60,7 +60,8 @@
       },
       { once: true },
     );
-    frame.src = 'detective/?embedded=1';
+    const fromSourceDirectory = new URL('.', location.href).pathname.endsWith('/memoria/');
+    frame.src = fromSourceDirectory ? '../data-detective/static/?embedded=1' : 'detective/?embedded=1';
     host.append(frame);
   }
 
