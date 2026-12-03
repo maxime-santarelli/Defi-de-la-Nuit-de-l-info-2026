@@ -284,15 +284,15 @@
         c.fillStyle = gradient;
         c.fillRect(0, 0, w, h);
         if (image) drawCover(c, image, 10, 10, 492, 271);
-        const status = e.era === 'future' ? 'FICTION / PROJECTION' : 'ARCHIVE HISTORIQUE';
+        const status = e.era === 'future' ? 'Futur imaginé' : 'Fait documenté';
         c.fillStyle = tint;
         c.font = 'bold 19px sans-serif';
         c.fillText(status, 25, 313);
         c.fillStyle = '#f6f0e2';
         c.font = '46px Georgia, serif';
         c.fillText(e.year, 25, 363);
-        c.font = 'bold 31px sans-serif';
-        lineText(c, e.title, 25, 406, w - 50, 31, 3);
+        c.font = '32px Georgia, serif';
+        lineText(c, e.title, 25, 406, w - 50, 33, 3);
       },
       'event:' + e.id,
     );
@@ -1067,7 +1067,7 @@
   function showIntro(visible) {
     $('m3-intro').hidden = !visible;
     canvas.inert = visible;
-    for (const control of root.querySelectorAll('.m3-top, .m3-map, .m3-bottom, #m3-read')) {
+    for (const control of root.querySelectorAll('.m3-top, .m3-map, .m3-bottom, .m3-caption')) {
       control.inert = visible;
     }
     (visible ? $('m3-start') : canvas).focus();

@@ -8,7 +8,11 @@ Projet de la Nuit de l’Info 2026 qui intègre **Data Detective**, le défi de 
 
 Photo de l’accueil par David Monniaux. [Source](https://commons.wikimedia.org/wiki/File:Arts_et_Metiers_church_Foucault_pendulum_dsc03957.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
-## Lancer le musée
+## Visiter le musée
+
+[Ouvrir MÉMORIA en ligne](https://mastr00.github.io/nuit-info-2026-pages/)
+
+### Lancer la version locale
 
 Depuis la racine du dépôt, avec Python 3.9 ou plus récent, lancer le serveur local puis ouvrir [MÉMORIA](http://127.0.0.1:8080/).
 
@@ -17,6 +21,8 @@ python data-detective/server.py
 ```
 
 Le serveur utilise la bibliothèque standard de Python. Pour une visite hors ligne, ouvrir directement `memoria/index.html`. Data Detective utilise le serveur local.
+
+Pour reconstruire la version GitHub Pages dans un dossier vide, lancer `python data-detective/build_pages.py museum ../memoria-pages`. Le site statique se publie depuis la racine de la branche `gh-pages`.
 
 ## Explorer la visite 3D
 
@@ -28,13 +34,9 @@ Chaque salle a sa sculpture holographique animée, ses projecteurs et ses photos
 
 Photos des archives par Abby Hall (U.S. EPA) et NOAA/NDBC, dans le domaine public. [Noue à Seattle](https://19january2017snapshot.epa.gov/G3/green-street-practices_.html) · [Bouée océanographique](https://commons.wikimedia.org/wiki/File:NOAA-NDBC-discus-buoy.jpg)
 
-## Vérifier le catalogue avec Data Detective
+## Data Detective
 
-Dans la chronologie, sélectionner des filtres puis cliquer sur **Vérifier le compteur**. Dans la visite 3D, le bouton **Vérifier les archives** contrôle le catalogue de la salle actuelle, ou celui du musée entier depuis la rotonde.
-
-Data Detective explique le calcul, simule des anomalies sur une copie des lignes, estime les corrections et journalise les décisions motivées. La [démo autonome](http://127.0.0.1:8080/detective/) fournit un catalogue de démonstration. Le journal SQLite et sa clé de signature sont créés localement dans `data-detective/private/`.
-
-![Data Detective détaille les quatre archives de la salle Au-delà du ciel](docs/captures/data-detective.webp)
+Depuis **Archives**, le bouton **Vérifier le compteur** ouvre le contrôle du résultat affiché. Le module fonctionne dans la visite publiée. Le parcours du jury, les captures et la version autonome sont documentés dans le [dépôt Data Detective](https://github.com/maxime-santarelli/Data-Detective-from-BGH-Experts-Conseils).
 
 ## Tests
 
@@ -42,6 +44,7 @@ Depuis la racine du dépôt, avec Node.js 18+ et Python.
 
 ```sh
 node --test memoria/tests/core.test.js
+node --test data-detective/tests/engine.test.js
 cd data-detective
 python -m unittest discover -s tests
 ```

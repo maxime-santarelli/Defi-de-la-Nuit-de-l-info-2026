@@ -44,6 +44,10 @@
             showStatus(localHint);
             return;
           }
+          const frameRoot = frame.contentDocument.documentElement;
+          for (const setting of ['large-text', 'high-contrast']) {
+            frameRoot.classList.toggle(setting, document.documentElement.classList.contains(setting));
+          }
           await detective.load(snapshot.rows, snapshot.context);
           if (currentFrame !== frame) return;
           frame.contentDocument?.addEventListener('keydown', closeOnEscape);
@@ -56,7 +60,7 @@
       },
       { once: true },
     );
-    frame.src = '/detective/?embedded=1';
+    frame.src = 'detective/?embedded=1';
     host.append(frame);
   }
 

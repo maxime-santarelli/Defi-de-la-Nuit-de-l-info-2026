@@ -5,6 +5,10 @@
   const root = $('detective');
   const number = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
   const decisions = { detected: 'Détectée', accept: 'Acceptée', review: 'À vérifier' };
+  const eras = new Map([
+    ['real', 'Fait documenté'],
+    ['future', 'Futur imaginé'],
+  ]);
   const modes = {
     demo: 'Catalogue complet de démonstration',
     snapshot: 'Instantané transmis par l’application',
@@ -33,13 +37,19 @@
     if (className) node.className = className;
     return node;
   }
-  function tableRow(parent, values) {
+  function tableRow(parent, values, evidence = false) {
     const row = element('tr');
-    for (const value of values) row.append(element('td', display(value)));
+    if (evidence) row.classList.add('evidence-row');
+    for (const value of values) {
+      const cell = element('td');
+      cell.append(value instanceof Node ? value : display(value));
+      row.append(cell);
+    }
     parent.append(row);
   }
 
   async function api(path, body) {
+    if (window.MemoriaBrowserAPI) return window.MemoriaBrowserAPI(path, body);
     const options = { credentials: 'same-origin' };
     if (body !== undefined) {
       options.method = 'POST';
@@ -54,7 +64,8 @@
   }
 
   function steps(calculation) {
-    return `Après filtrage : ${calculation.count} ligne(s) × 1 = ${archiveCount(calculation.value)}`;
+    const lines = `${number.format(calculation.count)} ligne${calculation.count === 1 ? '' : 's'}`;
+    return `${lines} × 1 = ${archiveCount(calculation.value)}`;
   }
 
   function renderSummary(report) {
@@ -65,22 +76,45 @@
     text('resultid', `Réf. ${report.result_id} · version ${report.revision}`);
     text('quality', report.quality == null ? '—' : `${report.quality} %`);
     text('count', report.anomalies.length);
-    text(
-      'pending',
-      report.unresolved
-        ? `${report.unresolved} à vérifier à la source`
-        : 'Aucune anomalie sans proposition',
-    );
+    text('pending', report.unresolved ? `${report.unresolved} à vérifier à la source` : '');
+    $('pending').hidden = !report.unresolved;
     text('baseline', archiveCount(report.baseline.value));
+    text('steps', steps(report.raw));
+    renderComparison(report);
+  }
+
+  function renderComparison(report) {
+    const simulated = report.mode === 'simulation';
+    const duplicate = report.anomalies.find(
+      (issue) => issue.type === 'duplicate' && Number.isInteger(issue.original_index),
+    );
+    $('dd-comparison').hidden = !simulated;
+    $('reset-case').hidden = !simulated;
+    $('open-decision').hidden = !report.anomalies.length;
+    const hasArchive = report.rows.length > 0;
+    text(
+      'replay-description',
+      simulated
+        ? 'Restaurez le résultat initial pour rejouer le cas. Le journal conserve les décisions.'
+        : hasArchive
+          ? 'La simulation ajoute une copie d’une archive au résultat affiché.'
+          : 'Élargissez les filtres du musée pour obtenir une archive à tester.',
+    );
+    text('compare-original', archiveCount(report.baseline.value));
     text('before', archiveCount(report.raw.value));
     text('after', archiveCount(report.estimate.value));
-    text('steps', steps(report.raw));
-    text('estimateSteps', `Calcul proposé : ${steps(report.estimate)}`);
+    $('duplicate-evidence').hidden = !duplicate;
+    if (duplicate) {
+      text(
+        'duplicate-evidence',
+        `« ${duplicate.data.title} » figure aux lignes ${duplicate.original_index + 1} et ${duplicate.index + 1}. Les cinq champs sont identiques.`,
+      );
+    }
     text(
       'difference',
-      report.delta == null
-        ? 'Écart indéterminé'
-        : `Écart : ${report.delta > 0 ? '+' : ''}${archiveCount(report.delta)}`,
+      report.delta === 0
+        ? 'Aucune variation n’est estimée avec les corrections disponibles.'
+        : `Effet estimé sur le résultat observé : ${report.delta > 0 ? '+' : ''}${archiveCount(report.delta)}.`,
     );
     text(
       'caveat',
@@ -90,20 +124,17 @@
           ? 'Il s’agit d’un aperçu. Les corrections doivent encore être acceptées.'
           : 'Aucune correction proposée pour ces archives.',
     );
-    const max = Math.max(1, report.raw.value ?? 0, report.estimate.value ?? 0);
-    for (const [id, value] of [
-      ['barbefore', report.raw.value],
-      ['barafter', report.estimate.value],
-    ]) {
-      $(id).value = (Math.max(0, value ?? 0) / max) * 100;
-      $(id).hidden = value == null || value < 0;
-      $(id).setAttribute('aria-label', id === 'barbefore' ? 'Nombre actuel' : 'Nombre proposé');
-    }
+    $('difference').hidden = !report.anomalies.length;
   }
 
   function renderSources(report) {
     const select = $('row');
     const previous = select.value;
+    const originals = new Set(
+      report.anomalies
+        .filter((issue) => issue.type === 'duplicate')
+        .map((issue) => issue.original_index),
+    );
     select.replaceChildren();
     $('sources').replaceChildren();
     report.rows.forEach((row, index) => {
@@ -113,16 +144,27 @@
       );
       option.value = index;
       select.append(option);
-      const issues = report.anomalies.filter((a) => a.index === index).map((a) => a.title);
-      tableRow($('sources'), [
-        index + 1,
-        row.id,
-        row.title,
-        row.year,
-        row.room,
-        row.era,
-        issues.join(', ') || 'Aucune anomalie',
-      ]);
+      const issues = report.anomalies.filter((a) => a.index === index);
+      const duplicate = issues.find(
+        (issue) => issue.type === 'duplicate' && Number.isInteger(issue.original_index),
+      );
+      const isOriginal = originals.has(index);
+      tableRow(
+        $('sources'),
+        [
+          index + 1,
+          row.id,
+          row.title,
+          row.year,
+          row.room,
+          eras.get(row.era) ?? row.era,
+          duplicate
+            ? `Doublon de la ligne ${duplicate.original_index + 1}`
+            : issues.map((issue) => issue.title).join(', ') ||
+              (isOriginal ? 'Archive d’origine' : 'Aucune anomalie'),
+        ],
+        isOriginal || Boolean(duplicate),
+      );
     });
     if (report.rows.length)
       select.value =
@@ -167,39 +209,49 @@
         container.append(card);
         continue;
       }
-      const reason = element('textarea');
-      reason.maxLength = 500;
-      reason.id = 'reason-' + anomaly.id;
-      reason.placeholder = 'Ex. Même identifiant et mêmes informations dans les deux lignes.';
-      const label = element('label', 'Pourquoi cette décision ? (obligatoire)');
-      label.htmlFor = reason.id;
-      card.append(label, reason);
-      const actions = element('div', null, 'actions');
-      for (const [decision, title] of [
-        ['accept', 'Accepter la correction'],
-        ['review', 'Laisser à vérifier'],
-      ]) {
-        if (decision === 'accept' && !anomaly.proposal) continue;
-        const button = element('button', title, decision === 'accept' ? 'primary' : 'secondary');
-        button.addEventListener('click', () => {
-          if (!reason.value.trim()) {
-            text('notice', 'Indiquez le motif de votre décision avant de continuer.');
-            reason.focus();
-            return;
-          }
-          launch(
-            () =>
-              api('decision', { ...version(report), id: anomaly.id, decision, reason: reason.value }),
-            decision === 'accept'
-              ? 'Correction appliquée à la copie. Décision enregistrée.'
-              : 'Anomalie laissée à vérifier. Décision enregistrée.',
-          );
-        });
-        actions.append(button);
-      }
-      card.append(actions);
+      card.append(decisionControls(report, anomaly));
       container.append(card);
     }
+  }
+
+  function decisionControls(report, anomaly) {
+    const form = element('form');
+    const reason = element('textarea');
+    reason.maxLength = 500;
+    reason.id = 'reason-' + anomaly.id;
+    reason.required = true;
+    const label = element('label', 'Motif de la décision (obligatoire)');
+    label.htmlFor = reason.id;
+    const actions = element('div', null, 'actions');
+    const choices = [['review', 'Laisser à vérifier']];
+    if (anomaly.proposal) choices.unshift(['accept', 'Accepter la correction']);
+    for (const [decision, title] of choices) {
+      const button = element('button', title, decision === 'accept' ? 'primary' : null);
+      button.type = 'submit';
+      button.value = decision;
+      actions.append(button);
+    }
+    form.append(label, reason, actions);
+    reason.addEventListener('input', () => reason.setCustomValidity(''));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const motive = reason.value.trim();
+      if (!motive) {
+        reason.setCustomValidity('Indiquez le motif de votre décision.');
+        reason.reportValidity();
+        return;
+      }
+      const decision = event.submitter?.value;
+      if (!decision) return;
+      launch(
+        () => api('decision', { ...version(report), id: anomaly.id, decision, reason: motive }),
+        decision === 'accept'
+          ? 'Correction appliquée à la copie. Décision enregistrée.'
+          : 'Anomalie laissée à vérifier. Décision enregistrée.',
+        'receipt',
+      );
+    });
+    return form;
   }
 
   function render(report) {
@@ -207,6 +259,61 @@
     renderSummary(report);
     renderSources(report);
     renderAnomalies(report);
+    renderReceipt();
+  }
+
+  function renderReceipt() {
+    const receipt = $('receipt');
+    const event = events.find(
+      (entry) => entry.result_id === state?.result_id && entry.decision !== 'detected',
+    );
+    receipt.hidden = !event;
+    receipt.replaceChildren();
+    if (!event) return;
+    const label = event.decision === 'accept' ? 'Correction acceptée' : 'Anomalie laissée à vérifier';
+    receipt.append(
+      element('h3', label),
+      element('p', `${event.anomaly} · ${display(event.old?.title)}`),
+      element('p', `Motif : ${event.reason}`),
+    );
+    if (event.counts) {
+      receipt.append(
+        element('p', `Compteur avant la décision : ${archiveCount(event.counts.before)}.`),
+      );
+      if (event.decision === 'review' && event.counts.estimated != null) {
+        receipt.append(
+          element(
+            'p',
+            `Estimation si la correction est acceptée : ${archiveCount(event.counts.estimated)}.`,
+          ),
+        );
+      }
+      receipt.append(
+        element('p', `Compteur après la décision : ${archiveCount(event.counts.after)}.`, 'formula'),
+      );
+    }
+    receipt.append(
+      element(
+        'p',
+        `Réf. ${event.result_id} · version ${event.revision} · ${new Date(event.time).toLocaleString('fr-FR')}`,
+        'muted',
+      ),
+    );
+  }
+
+  function journalTime(timestamp) {
+    const date = new Date(timestamp);
+    const time = element('time', date.toLocaleDateString('fr-FR'), 'journal-time');
+    time.dateTime = timestamp;
+    time.append(element('span', date.toLocaleTimeString('fr-FR')));
+    return time;
+  }
+
+  function journalArchive(row) {
+    const details = element('details', null, 'journal-archive');
+    const title = element('summary', row?.title || row?.id || 'Données de la ligne');
+    details.append(title, element('pre', JSON.stringify(row, null, 2)));
+    return details;
   }
 
   function renderHistory() {
@@ -219,27 +326,36 @@
       if (query && !JSON.stringify(event).toLowerCase().includes(query)) continue;
       const proposed = event.new?.reason || 'Aucune correction proposée';
       tableRow(body, [
-        new Date(event.time).toLocaleString('fr-FR'),
+        journalTime(event.time),
         `${event.result_id} / v${event.revision}`,
         event.anomaly,
-        event.old,
+        journalArchive(event.old),
         proposed,
         decisions[event.decision],
-        event.reason,
+        event.reason || '—',
+        event.counts ? `${event.counts.before} / ${event.counts.after}` : '—',
       ]);
     }
-    if (!body.children.length)
-      tableRow(body, ['Aucun événement correspondant', '', '', '', '', '', '']);
+    if (!body.children.length) {
+      const row = element('tr');
+      const cell = element('td', 'Aucun événement correspondant');
+      cell.colSpan = 8;
+      row.append(cell);
+      body.append(row);
+    }
   }
 
   async function history() {
     const audit = await api('audit');
     events = audit.events;
+    renderReceipt();
     text(
       'integrity',
-      audit.integrity
-        ? 'Intégrité du journal vérifiée · 500 événements récents maximum'
-        : 'Attention : intégrité du journal compromise.',
+      audit.storage === 'browser'
+        ? 'Journal conservé dans ce navigateur · 500 événements récents maximum'
+        : audit.integrity
+          ? 'Intégrité du journal vérifiée · 500 événements récents maximum'
+          : 'Attention : intégrité du journal compromise.',
     );
     renderHistory();
   }
@@ -254,7 +370,8 @@
       button.disabled =
         value ||
         (!state && button.id === 'open') ||
-        (!state?.rows.length && button.dataset.action && button.dataset.action !== 'restore');
+        (button.id === 'replay' && (state?.mode === 'simulation' || replayIndex(state) === -1)) ||
+        (!state?.rows.length && Boolean(button.dataset.action));
     }
   }
   async function run(task, message = '') {
@@ -276,8 +393,15 @@
       setBusy(false);
     }
   }
-  function launch(task, message) {
-    run(task, message).catch(() => {});
+  function launch(task, message, focusId) {
+    run(task, message)
+      .then(() => {
+        if (focusId) {
+          const target = $(focusId);
+          (target.hidden ? $('notice') : target).focus();
+        }
+      })
+      .catch(() => $('notice').focus());
   }
   function openPanel() {
     $('proof').hidden = false;
@@ -297,15 +421,30 @@
   $('demo').addEventListener('click', () =>
     launch(() => api('demo', {}), 'Données de démonstration rechargées. Historique conservé.'),
   );
+  function replayIndex(report) {
+    if (!report) return -1;
+    const flagged = new Set(report.anomalies.flatMap((issue) => [issue.index, issue.original_index]));
+    return report.rows.findIndex((row, index) => row.id && !flagged.has(index));
+  }
+  function simulate(action, index) {
+    if (!state) return;
+    const restored = action === 'restore';
+    launch(
+      () => api('simulate', { ...version(state), action, index }),
+      restored
+        ? 'Résultat initial restauré. Journal conservé.'
+        : 'Simulation terminée. Le compteur a été recalculé.',
+      restored ? 'replay' : 'dd-comparison',
+    );
+  }
+  $('replay').addEventListener('click', () => {
+    const index = replayIndex(state);
+    if (index >= 0) simulate('duplicate', index);
+  });
+  $('reset-case').addEventListener('click', () => simulate('restore'));
   $('simulate').addEventListener('click', (event) => {
     const action = event.target.dataset.action;
-    if (!action || !state) return;
-    launch(
-      () => api('simulate', { ...version(state), action, index: Number($('row').value) }),
-      action === 'restore'
-        ? 'Données d’origine restaurées.'
-        : 'Simulation terminée. Le compteur a été recalculé.',
-    );
+    if (action) simulate(action, Number($('row').value));
   });
   $('refresh').addEventListener('click', () => history().catch((e) => text('notice', e.message)));
   $('search').addEventListener('input', renderHistory);

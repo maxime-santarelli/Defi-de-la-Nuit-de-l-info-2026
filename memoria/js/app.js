@@ -51,9 +51,6 @@
     classes.toggle('large-text', state.settings.large);
     classes.toggle('high-contrast', state.settings.contrast);
     classes.toggle('no-motion', state.settings.motion);
-    const signal = $('archive-signal');
-    const signalPath = reducedMotion() ? 'assets/signal.webp' : 'assets/signal-loop.webp';
-    if (signal.getAttribute('src') !== signalPath) signal.src = signalPath;
   }
 
   function illustration(path) {
@@ -74,12 +71,10 @@
       .map((room) => {
         const count = exhibits.filter((exhibit) => exhibit.room === room.id).length;
         return `<button class="room" type="button" data-room="${room.id}">
-        ${illustration(room.id)}
-        <span class="symbol" aria-hidden="true">${room.symbol}</span>
-        <span class="arrow" aria-hidden="true">↗</span>
+        <span class="room-photo">${illustration(room.id)}</span>
         <span class="room-copy">
           <strong>${room.name}</strong>
-          <small>${room.desc}</small>
+          <span>${room.desc}</span>
           <span class="room-count">${count} archives</span>
         </span>
       </button>`;
@@ -150,13 +145,10 @@
     const saved = isSaved(exhibit.id);
     return `<article class="exhibit">${archiveImage(exhibit)}
       <div class="exhibit-body">
-        <div class="metadata">${archiveTag(exhibit)}<strong>${exhibit.year}</strong></div>
-        <h3>${exhibit.title}</h3>
+        <div class="metadata"><time datetime="${exhibit.year}">${exhibit.year}</time>${archiveTag(exhibit)}</div>
+        <h3><button class="archive-title" type="button" data-exhibit="${exhibit.id}">${exhibit.title}</button></h3>
         <p>${exhibit.summary}</p>
-        <button class="outline" type="button" data-exhibit="${exhibit.id}" aria-label="Lire : ${exhibit.title}">
-          Lire l’archive <span aria-hidden="true">↗</span>
-        </button>
-        ${saved ? '<span class="saved-label">✓ Fragment conservé</span>' : ''}
+        ${saved ? '<span class="saved-label">Dans votre carnet</span>' : ''}
       </div>
     </article>`;
   }
@@ -217,11 +209,10 @@
 
   function updateProgress() {
     const count = state.saved.length;
-    updateMissionMeter(count);
+    $('start-mission').textContent = count ? 'Ouvrir mon carnet' : 'Préserver le premier souvenir';
     $('progress').value = count;
     $('progress').max = exhibits.length;
     $('progress-label').textContent = `${count} / ${exhibits.length} fragments`;
-    $('progress-percent').textContent = core.progress(state.saved, exhibits.length) + ' %';
     $('reset-progress').disabled = count === 0;
     let message = 'Ouvrez une archive pour conserver votre premier fragment.';
     if (count) message = 'Les fragments conservés apparaissent dans votre carnet.';
@@ -229,30 +220,8 @@
     if (!storageAvailable) message += ' La progression est conservée pour cette session seulement.';
     $('mission-message').textContent = message;
     $('memory-grid').innerHTML = exhibits
-      .map(
-        ({ id }) =>
-          `<span class="fragment ${isSaved(id) ? 'saved' : ''}">${isSaved(id) ? '◈' : '·'}</span>`,
-      )
+      .map(({ id }) => `<span class="fragment${isSaved(id) ? ' saved' : ''}"></span>`)
       .join('');
-  }
-
-  function updateMissionMeter(count) {
-    const total = exhibits.length;
-    const meter = $('mission-meter-progress');
-    meter.max = total;
-    meter.value = count;
-    $('mission-meter-count').textContent = `${count} sur ${total}`;
-    let phase = 'Premier souvenir disponible';
-    if (count) phase = count === total ? 'Mission accomplie' : 'Souvenirs préservés';
-    $('mission-phase').textContent = phase;
-    $('start-mission').textContent = count ? 'Ouvrir mon carnet' : 'Préserver le premier souvenir';
-    const instructions =
-      count === total
-        ? `Vous avez retrouvé les ${total} souvenirs.`
-        : 'Retrouvez les fragments préservés dans votre carnet.';
-    $('mission-instruction').textContent = count
-      ? instructions
-      : 'Sauvegardez le premier dans votre carnet.';
   }
 
   function beginMission() {
@@ -295,9 +264,8 @@
   }
 
   function archiveSource(exhibit) {
-    if (!exhibit.source)
-      return '<p class="archive-note">Scénario de fiction imaginé pour le musée.</p>';
-    return `<h3>Source historique</h3><p><a href="${exhibit.source}" target="_blank" rel="noopener noreferrer">${exhibit.sourceName} ↗</a></p>`;
+    if (!exhibit.source) return '';
+    return `<h3>Source historique</h3><p><a href="${exhibit.source}" target="_blank" rel="noopener noreferrer">${exhibit.sourceName}</a></p>`;
   }
 
   function tourNavigation() {
@@ -308,7 +276,7 @@
 
   function archiveActions(exhibit, saved, { guided, mission }) {
     const label = saved
-      ? '✓ Fragment conservé'
+      ? 'Fragment conservé'
       : mission
         ? 'Préserver ce souvenir'
         : 'Conserver ce fragment';
@@ -327,11 +295,10 @@
     showDialog(`
       ${guided ? `<p class="eyebrow">Visite guidée · ${tourIndex + 1} sur ${exhibits.length}</p>` : ''}
       ${mission ? '<p class="eyebrow">Le premier souvenir</p>' : ''}
-      ${archiveImage(exhibit)}
-      <p class="photo-caption"></p>
       <div class="metadata">${archiveTag(exhibit)}<strong>${exhibit.year} · ${roomsById.get(exhibit.room).name}</strong></div>
       <h2 id="modal-title">${exhibit.title}</h2>
-      ${mission ? '<p class="archive-note">Ce fragment a résisté au voyage. Préservez-le pour retrouver cette découverte dans votre carnet.</p>' : ''}
+      ${archiveImage(exhibit)}
+      <p class="photo-caption"></p>
       ${mission ? actions : ''}
       <p>${exhibit.detail}</p>
       <h3>Pourquoi cela compte</h3><p>${exhibit.impact}</p>
@@ -391,7 +358,7 @@
     renderExhibits();
     if (modalOrigin?.dataset.exhibit === id)
       modalOrigin = $('exhibits').querySelector(`[data-exhibit="${id}"]`);
-    button.textContent = '✓ Fragment conservé';
+    button.textContent = 'Fragment conservé';
     button.disabled = true;
     $('save-feedback').textContent = persisted
       ? 'Fragment ajouté à votre carnet.'
@@ -559,7 +526,6 @@
   renderQuiz();
   bindCatalogue();
   bindDialogs();
-  systemMotion.addEventListener('change', applySettings);
   $('reset-progress').addEventListener('click', resetProgress);
   $('quiz-box').addEventListener('click', handleQuizAction);
   $('save-pledge').addEventListener('click', () => savePledge($('pledge').value));

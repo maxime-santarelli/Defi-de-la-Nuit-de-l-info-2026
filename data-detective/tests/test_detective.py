@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 from detection import report
 from validation import validate_rows
-from server import App, DEMO, make_server
+from server import App, DEMO, MUSEUM, make_server
 from audit import Audit
 
 class Engine(unittest.TestCase):
@@ -85,6 +85,31 @@ class Workflow(unittest.TestCase):
             self.assertEqual(len(app.state('actor')['original']), 10)
             self.assertEqual(Audit(d).history('actor')[0]['context'], 'Archives réelles')
 
+    def test_decision_records_the_observed_and_estimated_counts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            app = App(folder)
+            rows = [row for row in DEMO if row['room'] == 'space']
+            for decision, actual in [('accept', 4), ('review', 5)]:
+                with self.subTest(decision=decision):
+                    snapshot = app.post(decision, '/api/load', {'rows': rows, 'context': 'Au-delà du ciel'})
+                    simulated = app.post(decision, '/api/simulate', {
+                        'action': 'duplicate', 'index': 0, 'revision': 0,
+                        'result_id': snapshot['result_id'],
+                    })
+                    anomaly, = simulated['anomalies']
+                    self.assertEqual((anomaly['original_index'], anomaly['index']), (0, 4))
+                    result = app.post(decision, '/api/decision', {
+                        'id': anomaly['id'], 'revision': simulated['revision'],
+                        'result_id': snapshot['result_id'], 'decision': decision,
+                        'reason': 'Identifiant et champs comparés',
+                    })
+                    self.assertEqual(result['raw']['value'], actual)
+                    receipt = app.audit.history(decision)[0]
+                    self.assertEqual(receipt['counts'], {'before': 5, 'estimated': 4, 'after': actual})
+                    self.assertEqual(receipt['reason'], 'Identifiant et champs comparés')
+                    self.assertEqual(app.state(decision)['original'], rows)
+            self.assertTrue(app.audit.verify())
+
     def test_tampering(self):
         with tempfile.TemporaryDirectory() as d:
             a = Audit(d)
@@ -107,14 +132,21 @@ class HTTP(unittest.TestCase):
             try:
                 c.request('GET', '/')
                 r = c.getresponse()
-                self.assertEqual(r.status, 200)
-                self.assertIn(b'dd-verify', r.read())
-                for path, mime in [
-                    ('/js/architecture.js', 'text/javascript; charset=utf-8'),
-                    ('/js/detective.js', 'text/javascript; charset=utf-8'),
-                    ('/assets/events/higgs.webp', 'image/webp'),
-                    ('/assets/sculpture.glb', 'model/gltf-binary'),
-                ]:
+                assets = [('/detective/engine.js', 'text/javascript; charset=utf-8')]
+                if (MUSEUM / 'index.html').is_file():
+                    self.assertEqual(r.status, 200)
+                    self.assertIn(b'dd-verify', r.read())
+                    assets.extend([
+                        ('/js/architecture.js', 'text/javascript; charset=utf-8'),
+                        ('/js/detective.js', 'text/javascript; charset=utf-8'),
+                        ('/assets/events/higgs.webp', 'image/webp'),
+                        ('/assets/sculpture.glb', 'model/gltf-binary'),
+                    ])
+                else:
+                    self.assertEqual(r.status, 302)
+                    self.assertEqual(r.getheader('Location'), '/detective/')
+                    r.read()
+                for path, mime in assets:
                     c.request('GET', path)
                     r = c.getresponse()
                     self.assertEqual(r.status, 200, path)

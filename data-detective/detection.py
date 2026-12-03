@@ -18,7 +18,7 @@ def detect(rows):
     anomalies = []
     before = calculate(rows)['value']
 
-    def add(index, kind, title, explanation, severity, proposal=None):
+    def add(index, kind, title, explanation, severity, proposal=None, *, original_index=None):
         row = rows[index]
         identity = json.dumps([index, kind, row], sort_keys=True, ensure_ascii=False)
         anomaly = {
@@ -34,6 +34,8 @@ def detect(rows):
         }
         if proposal:
             anomaly['impact'] = delta(before, calculate(apply(rows, anomaly))['value'])
+        if original_index is not None:
+            anomaly['original_index'] = original_index
         anomalies.append(anomaly)
 
     for index, row in enumerate(rows):
@@ -49,7 +51,8 @@ def detect(rows):
         elif not conflict and indexes and index != indexes[0]:
             add(index, 'duplicate', 'Doublon exact',
                 'Cette archive figure déjà dans les résultats et augmente artificiellement le compteur.', 'élevée',
-                {'action': 'remove', 'new': None, 'reason': 'Retirer la ligne redondante en conservant l’archive d’origine.'})
+                {'action': 'remove', 'new': None, 'reason': 'Retirer la ligne redondante en conservant l’archive d’origine.'},
+                original_index=indexes[0])
     return anomalies
 
 

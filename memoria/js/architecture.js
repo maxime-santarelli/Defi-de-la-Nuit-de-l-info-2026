@@ -286,7 +286,7 @@
           2.05,
           0.94,
           side,
-          signTexture(room.name, 'COLLECTION', room.tint),
+          signTexture(room.name, room.desc, room.tint),
         );
         openFrom = b;
         for (const edge of [a, b]) {

@@ -13,6 +13,7 @@ from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
 from validation import validate_rows
 from detection import report
+from calculation import calculate
 from corrections import apply
 from audit import Audit
 BASE = Path(__file__).resolve().parent
@@ -37,6 +38,8 @@ DETECTIVE_FILES = {
     '/detective/': 'index.html',
     '/detective/index.html': 'index.html',
     '/detective/style.css': 'style.css',
+    '/detective/engine.js': 'engine.js',
+    '/detective/browser-api.js': 'browser-api.js',
     '/detective/ui.js': 'ui.js',
 }
 STATIC_TYPES = {
@@ -70,8 +73,14 @@ class App:
                 s['logged'].add(k)
         return r
 
-    def event(self, actor, s, a, decision, reason):
-        self.audit.append(actor, {'result_id': s['result_id'], 'revision': s['revision'], 'mode': s['mode'], 'context': s['context'], 'anomaly': a['title'], 'anomaly_id': a['id'], 'old': a['data'], 'new': a['proposal'], 'decision': decision, 'reason': reason, 'impact': a['impact']})
+    def event(self, actor, s, a, decision, reason, *, counts=None):
+        event = {'result_id': s['result_id'], 'revision': s['revision'], 'mode': s['mode'],
+                 'context': s['context'], 'anomaly': a['title'], 'anomaly_id': a['id'],
+                 'old': a['data'], 'new': a['proposal'], 'decision': decision,
+                 'reason': reason, 'impact': a['impact']}
+        if counts is not None:
+            event['counts'] = counts
+        self.audit.append(actor, event)
 
     def post(self, actor, path, p):
         s = self.state(actor)
@@ -132,7 +141,13 @@ class App:
                 if decision == 'accept' and (not a['proposal']):
                     raise ValueError('Aucune correction proposée.')
                 new = apply(s['rows'], a) if decision == 'accept' else None
-                self.event(actor, s, a, decision, reason.strip())
+                before = calculate(s['rows'])['value']
+                counts = {
+                    'before': before,
+                    'estimated': before + a['impact'] if a['impact'] is not None else None,
+                    'after': calculate(new)['value'] if new is not None else before,
+                }
+                self.event(actor, s, a, decision, reason.strip(), counts=counts)
                 if new is not None:
                     s['rows'] = new
                     s['revision'] += 1
@@ -211,6 +226,11 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path.startswith('/api/'):
             return self.handle_api()
+        if path in {'/', '/index.html'} and not (MUSEUM / 'index.html').is_file():
+            self.send_response(302)
+            self.send_header('Location', '/detective/')
+            self.end_headers()
+            return
         # Liste fermée : les fichiers privés et le code Python ne sont jamais servis.
         if path in MUSEUM_FILES:
             file, museum = MUSEUM / MUSEUM_FILES[path], True
