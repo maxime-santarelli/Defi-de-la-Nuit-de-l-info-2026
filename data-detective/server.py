@@ -167,7 +167,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', mime)
         self.send_header('Content-Length', str(len(body)))
         for k, v in {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"}.items():
-            self.send_header(k, v.replace("style-src 'self'", "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:") if museum and k == 'Content-Security-Policy' else v)
+            if museum and k == 'Content-Security-Policy':
+                v = v.replace(
+                    "style-src 'self'",
+                    "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+                    "frame-src 'self' https://maxime-santarelli.github.io/Video-game-for-Kernel-Panic-Systems/",
+                )
+            self.send_header(k, v)
         if cookie:
             self.send_header('Set-Cookie', f'dd_session={cookie}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000')
         self.end_headers()

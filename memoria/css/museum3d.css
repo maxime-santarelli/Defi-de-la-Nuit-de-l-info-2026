@@ -196,6 +196,55 @@ body.m3-open {
   margin-top: 14px;
 }
 
+#arcade-dialog {
+  width: min(1120px, calc(100vw - 24px));
+  height: min(820px, calc(100dvh - 24px));
+  max-height: none;
+  overflow: hidden;
+}
+
+#arcade-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.arcade-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.arcade-header h2 {
+  margin-right: auto;
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+}
+
+.arcade-header a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+#arcade-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+@media (max-width: 580px) {
+  .arcade-header a {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
 @media (max-width: 1000px) {
   .m3-caption {
     bottom: 76px;

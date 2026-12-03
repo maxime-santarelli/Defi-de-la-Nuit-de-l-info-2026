@@ -49,6 +49,7 @@ Depuis l’accueil, cliquer sur « Entrer dans le musée 3D », puis « Commence
 - Glisser la vue ou activer « Capturer la souris » pour orienter la caméra ; E ou le bouton « Lire l’archive » à proximité d’un panneau.
 - Plan en temps réel et menu d’accès direct aux salles ; commandes tactiles ; carnet partagé avec le site classique.
 - Échap libère la souris capturée, puis permet de quitter la visite ; le bouton « Quitter la 3D » reste disponible.
+- La borne d’arcade se trouve au fond de la galerie centrale. Choisissez « Borne d’arcade » dans le plan ou approchez-vous, puis appuyez sur E ou sur « Jouer ». Le jeu s’ouvre dans le musée et suspend les déplacements. Utilisez « Quitter le jeu » pour revenir à la borne.
 
 `js/museum3d.js` contient la géométrie, le moteur WebGL natif, le rendu logiciel Canvas 2D à projection perspective de secours, les déplacements, les collisions et la connexion à `window.MemoriaUI`. `css/museum3d.css` gère les contrôles superposés. Aucune dépendance externe. Le mode classique reste disponible pour les lecteurs d’écran ou les personnes préférant éviter la navigation immersive.
 

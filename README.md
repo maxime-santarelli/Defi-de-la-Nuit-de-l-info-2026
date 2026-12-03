@@ -30,6 +30,8 @@ Depuis l’accueil, cliquer sur **Entrer dans le musée 3D**. Le plan donne acc�
 
 Chaque salle a sa sculpture holographique animée, ses projecteurs et ses photos documentaires. Le réglage **Réduire les animations** fige les sculptures.
 
+Au fond de la galerie centrale, **E** ou **Jouer** ouvre la borne d’arcade. Le plan propose aussi un accès direct à la borne. Les commandes de la visite sont suspendues pendant le jeu. **Quitter le jeu** permet de reprendre la visite devant la borne.
+
 ![Salle La planète avec un hologramme rotatif, trois projecteurs et deux archives illustrées](docs/captures/visite-3d.webp)
 
 Photos des archives par Abby Hall (U.S. EPA) et NOAA/NDBC, dans le domaine public. [Noue à Seattle](https://19january2017snapshot.epa.gov/G3/green-street-practices_.html) · [Bouée océanographique](https://commons.wikimedia.org/wiki/File:NOAA-NDBC-discus-buoy.jpg)

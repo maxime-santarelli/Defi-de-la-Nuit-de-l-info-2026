@@ -9,6 +9,9 @@
     canvas = $('museum-view');
   const map = $('m3-map'),
     mapCtx = map.getContext('2d');
+  const arcadeDialog = $('arcade-dialog'),
+    arcadeFrame = $('arcade-frame'),
+    arcadeExit = $('arcade-exit');
   const walls = [],
     panels = [],
     obstacles = [],
@@ -30,6 +33,7 @@
     raf,
     last = 0,
     near = null,
+    nearArcade = false,
     drag = null,
     initialized = false,
     previousRoom = '';
@@ -256,6 +260,33 @@
         c.font = '23px sans-serif';
         lineText(c, sub, 29, 183, w - 58, 27, 2);
       }
+    });
+  }
+  function arcadeTexture() {
+    return makeTexture(512, 256, (c, w, h) => {
+      c.fillStyle = '#111d21';
+      c.fillRect(0, 0, w, h);
+      c.strokeStyle = '#466d64';
+      c.lineWidth = 2;
+      c.strokeRect(12, 12, w - 24, h - 24);
+      c.fillStyle = '#9bdbc2';
+      c.textAlign = 'center';
+      c.font = '26px monospace';
+      c.fillText('JEU DE PLATEFORME', w / 2, 57);
+      for (const [x, y, width] of [
+        [48, 176, 120],
+        [184, 139, 114],
+        [319, 102, 139],
+      ]) {
+        c.fillStyle = '#2c5355';
+        c.fillRect(x, y, width, 16);
+        c.fillStyle = '#9bdbc2';
+        c.fillRect(x, y, width, 4);
+      }
+      c.fillStyle = '#e6bb7c';
+      c.fillRect(267, 118, 16, 21);
+      c.font = '20px monospace';
+      c.fillText('E / JOUER', w / 2, 225);
     });
   }
   function drawCover(c, image, x, y, w, h, anchor = 0.47) {
@@ -490,6 +521,7 @@
       panelX,
       panelZ,
       signTexture,
+      arcadeTexture,
       exhibitTexture,
       muralTexture,
       buildSculpture,
@@ -728,37 +760,54 @@
       cy = Math.cos(p.yaw);
     if (f || s) move((sy * f + cy * s) * speed, (cy * f - sy * s) * speed);
     const room = roomAt();
+    const arcadeDistance = targetScore(architecture.arcade, sy, cy, 4.2, 0.83);
+    const atArcade = !room && p.z > architecture.arcade.z - 5.4;
     const label =
-      room?.name ?? (p.z < architecture.corridor.start ? 'Rotonde des archives' : 'Galerie centrale');
+      room?.name ??
+      (atArcade
+        ? 'Borne d’arcade'
+        : p.z < architecture.corridor.start
+          ? 'Rotonde des archives'
+          : 'Galerie centrale');
     const locationChanged = label !== previousRoom;
     if (locationChanged) {
       $('m3-location').textContent = label;
-      $('m3-jump').value = room?.id ?? 'hall';
+      $('m3-jump').value = room?.id ?? (atArcade ? 'arcade' : 'hall');
       previousRoom = label;
     }
     let best = null,
       score = Infinity;
     for (const panel of panels) {
       if (panel.e.room !== room?.id) continue;
-      const dx = panel.x - p.x,
-        dz = panel.z - p.z,
-        dist = Math.hypot(dx, dz);
-      const dot = (dx * sy + dz * cy) / Math.max(dist, 0.001);
-      const candidate = dist * (0.55 + 1 - dot);
-      if (dist < 7.36 && dot > 0.9 && candidate < score) {
+      const candidate = targetScore(panel, sy, cy, 7.36, 0.9);
+      if (candidate < score) {
         best = panel;
         score = candidate;
       }
     }
-    if (best !== near || locationChanged) {
+    const canPlay = atArcade && p.z < architecture.arcade.z && Number.isFinite(arcadeDistance);
+    if (best !== near || canPlay !== nearArcade || locationChanged) {
       near = best;
-      $('m3-read').disabled = !near;
-      $('m3-hint').textContent = near
-        ? `${near.e.year} · ${near.e.title}`
-        : room
-          ? 'Regardez une archive pour la lire.'
-          : 'Choisissez une salle sur le plan ou avancez sous la voûte.';
+      nearArcade = canPlay;
+      $('m3-read').disabled = !near && !nearArcade;
+      $('m3-action').textContent = nearArcade ? 'Jouer' : 'Lire l’archive';
+      $('m3-hint').textContent = nearArcade
+        ? 'Jeu de plateforme'
+        : near
+          ? `${near.e.year} · ${near.e.title}`
+          : room
+            ? 'Regardez une archive pour la lire.'
+            : atArcade
+              ? 'Tournez-vous vers la borne pour jouer.'
+              : 'Choisissez une salle sur le plan ou avancez sous la voûte.';
     }
+  }
+  function targetScore(target, sy, cy, range, threshold) {
+    const dx = target.x - p.x;
+    const dz = target.z - p.z;
+    const distance = Math.hypot(dx, dz);
+    const alignment = (dx * sy + dz * cy) / Math.max(distance, 0.001);
+    return distance < range && alignment > threshold ? distance * (1.55 - alignment) : Infinity;
   }
   function projectedNearby(projection) {
     return Math.hypot(p.x - projection.x, p.z - projection.z) < 27;
@@ -998,7 +1047,7 @@
   }
   function drawMap() {
     const c = mapCtx,
-      { atrium, corridor } = architecture;
+      { atrium, corridor, arcade } = architecture;
     const sx = (x) => 120 + x * 6.8,
       sz = (z) => 287 - z * 5.12;
     c.clearRect(0, 0, 240, 300);
@@ -1027,6 +1076,8 @@
       c.textAlign = 'center';
       c.fillText(String(i + 1), sx(room.side * 8.6), sz(center) + 5);
     });
+    c.fillStyle = '#a0e3c2';
+    c.fillRect(sx(arcade.x) - 6, sz(arcade.z) - 4, 12, 8);
     c.fillStyle = '#ffedbe';
     c.beginPath();
     c.arc(sx(p.x), sz(p.z), 5, 0, 2 * Math.PI);
@@ -1039,7 +1090,7 @@
     c.stroke();
   }
   function loop(t) {
-    if (!active) return;
+    if (!active || arcadeDialog.open) return;
     const dt = Math.min(0.05, (t - (last || t)) / 1000);
     last = t;
     if (window.MemoriaUI.reducedMotion()) projectionTime = 0;
@@ -1100,16 +1151,62 @@
     active = false;
     cancelAnimationFrame(raf);
     release();
+    if (arcadeDialog.open) closeArcade();
     root.hidden = true;
     document.body.classList.remove('m3-open');
     inertPage(false);
     origin?.focus();
   }
 
-  function read() {
-    if (!near || window.MemoriaUI.isModalOpen() || !$('m3-intro').hidden) return;
+  function interact() {
+    if (window.MemoriaUI.isModalOpen() || !$('m3-intro').hidden) return;
     release();
-    window.MemoriaUI.openExhibit(near.e.id);
+    if (nearArcade) openArcade();
+    else if (near) window.MemoriaUI.openExhibit(near.e.id);
+  }
+
+  function openArcade() {
+    cancelAnimationFrame(raf);
+    arcadeDialog.showModal();
+    arcadeFrame.src = $('arcade-link').href;
+  }
+
+  function closeArcade() {
+    arcadeDialog.close();
+    resumeFromArcade();
+  }
+
+  function resumeFromArcade() {
+    if (!arcadeFrame.hasAttribute('src') || arcadeDialog.open) return;
+    arcadeFrame.removeAttribute('src');
+    if (!active) return;
+    release();
+    last = 0;
+    canvas.focus();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function bindArcade() {
+    arcadeExit.addEventListener('click', closeArcade);
+    arcadeFrame.addEventListener('load', () => {
+      if (!arcadeDialog.open) return;
+      arcadeFrame.contentDocument?.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeArcade();
+        },
+        { capture: true },
+      );
+      if (document.activeElement === arcadeExit) arcadeFrame.focus();
+    });
+    arcadeDialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeArcade();
+    });
+    arcadeDialog.addEventListener('close', resumeFromArcade);
   }
 
   function roomView(room) {
@@ -1131,7 +1228,8 @@
   function jumpToRoom(event) {
     release();
     const room = layout.find((item) => item.id === event.target.value);
-    p = room ? roomView(room) : architecture.spawn();
+    if (event.target.value === 'arcade') p = { x: 0, z: architecture.arcade.z - 3.4, yaw: 0, pitch: 0 };
+    else p = room ? roomView(room) : architecture.spawn();
     if (canvas.clientWidth <= 700) $('m3-plan').open = false;
     canvas.focus();
   }
@@ -1159,7 +1257,7 @@
     if (key !== 'e' && !movementKeys.has(key)) return;
     event.preventDefault();
     if (movementKeys.has(key)) keys.add(key);
-    else if (!event.repeat) read();
+    else if (!event.repeat && (near || nearArcade)) interact();
   }
 
   function turnView(dx, dy, sensitivity) {
@@ -1185,7 +1283,7 @@
       });
     }
     document.addEventListener('mousemove', (event) => {
-      if (active && document.pointerLockElement === canvas) {
+      if (active && !window.MemoriaUI.isModalOpen() && document.pointerLockElement === canvas) {
         turnView(event.movementX, event.movementY, 0.0025);
       }
     });
@@ -1246,7 +1344,7 @@
     $('m3-exit').addEventListener('click', close);
     $('m3-cancel').addEventListener('click', close);
     $('m3-start').addEventListener('click', () => showIntro(false));
-    $('m3-read').addEventListener('click', read);
+    $('m3-read').addEventListener('click', interact);
     $('m3-carnet').addEventListener('click', () => {
       release();
       window.MemoriaUI.openCarnet();
@@ -1254,6 +1352,7 @@
     $('m3-lock').addEventListener('click', lockPointer);
     $('m3-verify').addEventListener('click', verifyGallery);
     $('m3-jump').append(...layout.map((room) => new Option(room.name, room.id)));
+    $('m3-jump').append(new Option('Borne d’arcade', 'arcade'));
     $('m3-jump').addEventListener('change', jumpToRoom);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()));
@@ -1261,6 +1360,7 @@
     canvas.addEventListener('webglcontextlost', resetRenderer);
     bindPointer();
     bindMovementPad();
+    bindArcade();
   }
 
   bindControls();

@@ -516,7 +516,7 @@
     openCarnet: showCarnet,
     reducedMotion,
     auditSnapshot,
-    isModalOpen: () => modal.open || $('dd-dialog').open,
+    isModalOpen: () => modal.open || $('dd-dialog').open || $('arcade-dialog').open,
   };
   $('pledge').value = state.pledge;
   renderRooms();

@@ -164,12 +164,31 @@
       <p id="dd-status" role="status" hidden></p>
       <div id="dd-frame-host"></div>
     </dialog>
+    <dialog id="arcade-dialog" aria-labelledby="arcade-title">
+      <header class="arcade-header">
+        <h2 id="arcade-title">Borne d’arcade</h2>
+        <a
+          id="arcade-link"
+          href="https://maxime-santarelli.github.io/Video-game-for-Kernel-Panic-Systems/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Ouvrir le jeu dans un nouvel onglet</a
+        >
+        <button id="arcade-exit" class="outline" type="button" autofocus>Quitter le jeu</button>
+      </header>
+      <iframe
+        id="arcade-frame"
+        title="Jeu de plateforme de la borne d’arcade"
+        sandbox="allow-scripts allow-same-origin"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    </dialog>
     <div class="sr-only" role="status" id="announce"></div>
     <section id="museum3d" class="museum3d" hidden aria-label="Visite virtuelle du musée">
       <canvas
         id="museum-view"
         tabindex="0"
-        aria-label="Vue du musée en trois dimensions. ZQSD ou WASD pour marcher, flèches gauche et droite pour tourner, E pour lire une archive."
+        aria-label="Vue du musée en trois dimensions. ZQSD ou WASD pour marcher, flèches gauche et droite pour tourner, E pour interagir."
       ></canvas>
       <div class="m3-top">
         <div>
@@ -193,7 +212,7 @@
       <div class="m3-cross" aria-hidden="true">+</div>
       <div class="m3-caption">
         <div id="m3-hint" role="status">Approchez-vous d’une archive.</div>
-        <button id="m3-read" disabled>Lire l’archive <kbd>E</kbd></button>
+        <button id="m3-read" disabled><span id="m3-action">Lire l’archive</span> <kbd>E</kbd></button>
       </div>
       <div class="m3-bottom">
         <div class="m3-help">
