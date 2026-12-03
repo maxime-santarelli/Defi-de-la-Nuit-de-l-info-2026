@@ -16,7 +16,7 @@ Sur Linux/macOS : `python3 -m http.server 8000`. Ouvrir http://localhost:8000. A
 
 ## Démonstration au jury (2 minutes)
 
-1. Ouvrir l’accueil et expliquer le retour de 2046 et la mission de sauvegarde.
+1. Depuis l’accueil, ouvrir le premier souvenir, le préserver et retrouver le fragment dans le carnet.
 2. Choisir la salle « Les intelligences » ; montrer AlphaFold et la passerelle des langues, en distinguant fait et fiction.
 3. Ouvrir une archive, présenter sa source ou sa mention de fiction, conserver son fragment, montrer le carnet.
 4. Utiliser la chronologie et les filtres pour ne voir que les faits documentés.
@@ -37,7 +37,7 @@ Copier le dossier sous `/musee/` dans votre hébergement statique. Les chemins r
 
 ## Contenu et confidentialité
 
-Toutes les archives historiques comportent une source institutionnelle. Toutes les dates futures sont des scénarios éditoriaux inventés, non des prévisions. Les illustrations générées évoquent les thèmes des salles et n’ont pas valeur de document historique. Aucune télémétrie, aucune requête API, aucune donnée personnelle demandée. La progression, les préférences et la note personnelle sont stockées dans le navigateur ; elles ne sont pas synchronisées entre appareils. Le quiz est réinitialisé au rechargement. Des mécanismes d’accessibilité sont présents mais ne constituent pas une certification RGAA/WCAG.
+Toutes les archives historiques comportent une source institutionnelle. Toutes les dates futures sont des scénarios éditoriaux inventés, non des prévisions. Les illustrations du musée évoquent les thèmes des salles. Les sources historiques sont indiquées dans les fiches. Aucune télémétrie, aucune requête API, aucune donnée personnelle demandée. La progression, les préférences et la note personnelle sont stockées dans le navigateur ; elles ne sont pas synchronisées entre appareils. Le quiz est réinitialisé au rechargement. Des mécanismes d’accessibilité sont présents mais ne constituent pas une certification RGAA/WCAG.
 
 Sujet officiel : https://www.nuitdelinfo.com/materiel_communication/2026/sujets/LaNuitDeLInfo2026-Sujet-1-Musee-2026.pdf
 
@@ -54,10 +54,12 @@ Depuis l’accueil, cliquer sur « Entrer dans le musée 3D », puis « Commence
 
 ## Grande Galerie
 
-Les 17 archives ont chacune leur illustration Higgsfield. Le même fichier d’événement est utilisé dans la chronologie, le dialogue et le panneau 3D correspondant. Les panoramas des salles et les fresques de la rotonde ont leurs propres visuels. Le GIF du signal du carnet a été converti en WebP animé.
+Les 17 archives ont chacune leur image documentaire. Le même fichier est utilisé dans la chronologie, le dialogue et le panneau 3D correspondant. Les scénarios du futur légendent la photo qui les illustre. L’accueil, les salles et la rotonde ont leurs propres photos.
 
-`js/architecture.js` construit la rotonde à oculus, la galerie centrale voûtée, les absides des salles et les six installations thématiques. Le moteur WebGL applique des finitions de pierre, de marbre et de métal. Le rendu Canvas 2D conserve la géométrie et les illustrations avec des surfaces plus simples.
+Les sources, auteurs et licences des images figurent dans [le registre des crédits](assets/photo-credits.js) et dans « Crédits photos » en bas de l’accueil. Les copies WebP et leurs recadrages sont distribués sous les licences indiquées.
 
-La sculpture de la rotonde a été générée avec Tripo. Le fichier `assets/sculpture.glb` est le modèle source. Dans le musée, WebGL affiche une version texturée issue de ce fichier et Canvas 2D utilise une version simplifiée et colorée. Le fichier `assets/local-textures.js` fournit les textures nécessaires à WebGL lorsque le musée est ouvert directement depuis le disque.
+`js/architecture.js` construit la rotonde à oculus, la galerie centrale voûtée, les absides des salles et les six installations thématiques. En WebGL, `assets/surface-atlas.webp` apporte le marbre des sols, le travertin des murs, le laiton des encadrements et le grain minéral du fragment central. Le rendu Canvas 2D conserve la géométrie et les illustrations avec des surfaces plus simples.
 
-Le réglage « Réduire les animations et défilements » et la préférence système de mouvement réduit figent la sculpture et le signal du carnet. Le musée, les visuels et les animations sont fournis dans le dossier `memoria` et fonctionnent hors ligne.
+Le fichier `assets/sculpture.glb` est le modèle source. Dans le musée, WebGL affiche une version texturée issue de ce fichier et Canvas 2D utilise une version simplifiée et colorée. Le fichier `assets/local-textures.js` fournit les textures nécessaires à WebGL lorsque le musée est ouvert directement depuis le disque.
+
+Les six installations et la sculpture de la rotonde tournent au-dessus de trois projecteurs par socle. En WebGL, le matériau holographique est translucide et balayé par des lignes lumineuses. Le réglage « Réduire les animations » et la préférence système de mouvement réduit figent les installations et le signal du carnet. Le musée, les visuels et les animations sont fournis dans le dossier `memoria` et fonctionnent hors ligne.

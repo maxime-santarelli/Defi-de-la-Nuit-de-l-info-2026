@@ -1,19 +1,274 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a19"><meta name="description" content="Explorez quarante ans de réussites humaines, du passé documenté aux futurs imaginés."><title>MÉMORIA — Musée de l'humanité</title><link rel="stylesheet" href="css/style.css"><script defer src="js/data.js"></script><script defer src="js/core.js"></script><script defer src="js/app.js"></script><script defer src="js/detective.js"></script><script defer src="assets/sculpture.js"></script><script defer src="js/architecture.js"></script><script defer src="js/museum3d.js"></script><link rel="stylesheet" href="css/museum3d.css"><link rel="stylesheet" href="css/detective.css"></head>
-<body><a class="skip" href="#main">Aller au contenu</a><header class="top"><a class="brand" href="#accueil"><span class="brand-mark" aria-hidden="true">◈</span> MÉMORIA<span class="brand-sub">MUSÉE DES POSSIBLES</span></a><nav aria-label="Navigation principale"><button class="nav-3d" data-enter-3d>Visite 3D</button><a href="#salles">Les salles</a><a href="#chronologie">Chronologie</a><a href="#mission">Mission</a><a href="#quiz">Quiz</a></nav><button id="settings" class="subtle" type="button" aria-label="Options d'accessibilité">Aa <span>Accessibilité</span></button></header>
-<main id="main"><section id="accueil" class="hero wrap"><div class="hero-copy"><p class="eyebrow"><span class="signal"></span> ARCHIVE TEMPORELLE / 2046</p><h1>Le futur<br>reste <em>à écrire.</em></h1><p class="lede">Je suis revenu de 2046 avec des souvenirs incomplets. Des découvertes, des victoires collectives, des idées qui ont changé notre monde. Aidez-moi à les préserver.</p><div class="actions"><button class="primary" data-enter-3d>Entrer dans le musée 3D <span aria-hidden="true">↗</span></button><a class="outline" href="#salles">Version classique</a><button class="outline" id="start-tour">Commencer la visite guidée</button></div><p class="small">Un voyage entre faits historiques et futurs imaginaires. Entrée libre, pour toutes et tous.</p></div><div class="hero-art" aria-hidden="true"><img src="assets/hall.webp" alt="" fetchpriority="high"><div class="art-label">SIGNAL REÇU<br><strong>2046.12.03</strong></div><div class="art-index">M / 001<br>RECONSTRUCTION</div></div></section>
-<section class="strip" aria-label="Quelques chiffres"><div class="wrap stats"><div><strong>40</strong><span>années à explorer</span></div><div><strong id="stat-count">17</strong><span>fragments d'histoire</span></div><div><strong>6</strong><span>salles thématiques</span></div><div><strong>1</strong><span>avenir à construire</span></div></div></section>
-<section id="salles" class="wrap section"><div class="section-head"><div><p class="eyebrow">01 / COLLECTION PERMANENTE</p><h2>Choisissez votre salle.</h2><p>Chaque découverte est une porte ouverte sur d'autres possibles.</p></div><a class="text-link" href="#chronologie">Voir toutes les archives ↗</a></div><div id="rooms" class="rooms"></div></section>
-<section id="chronologie" class="wrap section"><div class="section-head"><div><p class="eyebrow">02 / ARCHIVES TEMPORELLES</p><h2>Quarante ans de progrès.</h2><p>Les archives réelles sont sourcées. Les projections sont des récits de fiction, pas des prédictions.</p></div></div><div class="timeline"><div class="timeline-line"><span></span><i></i><span></span></div><div class="timeline-labels"><span>2006 · Départ</span><strong>2026 · Aujourd'hui</strong><span>2046 · Horizon</span></div></div><div class="filters"><label>Rechercher<input id="search" type="search" placeholder="Ex. énergie, vaccin…"></label><label>Salle<select id="category"><option value="all">Toutes les salles</option></select></label><label>Époque<select id="era"><option value="all">Toutes</option><option value="real">Archives réelles</option><option value="future">Futurs imaginaires</option></select></label><label>Jusqu'en <output id="year-output" for="year">2046</output><input type="range" id="year" min="2006" max="2046" value="2046"></label><button id="clear" class="subtle">Réinitialiser</button></div><div class="dd-result"><p id="result-count" class="small" role="status"></p><button class="outline" type="button" id="dd-verify" aria-haspopup="dialog">Vérifier ce résultat</button></div><div id="exhibits" class="exhibits"></div><noscript><p>Activez JavaScript pour accéder aux collections interactives. Le sujet porte sur les innovations humaines de 2006 à 2046.</p></noscript></section>
-<section id="mission" class="mission section"><div class="wrap mission-grid"><div><p class="eyebrow">03 / MISSION DE MÉMOIRE</p><h2>Ne laissons pas<br>l'avenir s'effacer.</h2><p>Consultez les archives, puis sauvegardez leurs fragments dans votre carnet. Votre progression reste sur cet appareil.</p><div class="progress-info"><strong id="progress-label">0 / 17 fragments</strong><span id="progress-percent">0 %</span></div><progress id="progress" value="0" max="17">0 %</progress><p id="mission-message" role="status" class="small"></p><div class="actions"><button class="primary" id="open-carnet">Ouvrir mon carnet</button><button class="outline" id="reset-progress">Effacer ma progression</button></div></div><div class="memory-panel"><div class="memory-heading"><p class="eyebrow">CARNET / COLLECTION</p><img id="archive-signal" src="assets/signal.webp" alt="" width="64" height="64" loading="lazy"></div><div id="memory-grid" class="memory-grid" aria-hidden="true"></div><p class="small">Chaque fragment préservé rallume une partie de l'archive.</p></div></div></section>
-<section id="quiz" class="wrap section"><div class="section-head"><div><p class="eyebrow">04 / TRANSMISSION</p><h2>Que retenez-vous du voyage ?</h2><p>Testez vos connaissances, et distinguez les faits des futurs imaginés.</p></div></div><div id="quiz-box" class="quiz-box"></div></section>
-<section class="wrap section future-note"><p class="eyebrow">05 / À VOUS DE JOUER</p><h2>Une invention commence par une question.</h2><p>Et si votre génération imaginait la prochaine réussite ? Écrivez un engagement ou une idée pour 2046. Cette note reste uniquement dans votre navigateur.</p><label for="pledge">Mon idée pour demain</label><textarea id="pledge" rows="3" maxlength="500" placeholder="En 2046, j'aimerais que…"></textarea><div class="actions"><button id="save-pledge" class="primary">Conserver mon idée</button><button id="delete-pledge" class="outline">Effacer</button><span id="pledge-status" role="status"></span></div></section></main>
-<footer class="wrap footer"><a class="brand" href="#accueil">◈ MÉMORIA</a><p>Nuit de l'Info 2026 · Sujet 1 · Un musée de fiction et de sciences.</p><a href="https://www.nuitdelinfo.com/materiel_communication/2026/sujets/LaNuitDeLInfo2026-Sujet-1-Musee-2026.pdf">Sujet officiel ↗</a></footer>
-<dialog id="modal" aria-labelledby="modal-title"><div class="dialog-inner"><button id="close-modal" class="close" aria-label="Fermer la fenêtre">×</button><div id="modal-content"></div></div></dialog><dialog id="dd-dialog" aria-labelledby="dd-title">
-  <header class="dd-dialog-header">
-    <h2 id="dd-title">Data Detective</h2>
-    <button id="dd-close" class="outline" type="button">Fermer</button>
-  </header>
-  <p id="dd-status" role="status" hidden></p>
-  <div id="dd-frame-host"></div>
-</dialog><div class="sr-only" role="status" id="announce"></div><section id="museum3d" class="museum3d" hidden aria-label="Visite virtuelle du musée"><canvas id="museum-view" tabindex="0" aria-label="Vue du musée en trois dimensions. ZQSD ou WASD pour marcher, flèches gauche et droite pour tourner, E pour lire une archive."></canvas><div class="m3-top"><div><div class="m3-brand">◈ MÉMORIA <span> / VISITE 3D</span></div><div id="m3-location" aria-live="polite">Hall central</div></div><div class="m3-actions"><button id="m3-carnet">Carnet</button><button id="m3-exit">Quitter la 3D ×</button></div></div><div class="m3-map"><canvas id="m3-map" width="240" height="300" aria-label="Plan du musée"></canvas><label for="m3-jump">Accès direct</label><select id="m3-jump"><option value="hall">Hall central</option></select><button id="m3-verify" type="button" aria-haspopup="dialog">Vérifier les archives</button></div><div class="m3-cross" aria-hidden="true">+</div><div id="m3-hint" class="m3-hint" role="status">Approchez-vous d’une exposition.</div><button id="m3-read" class="m3-read" disabled>Lire l’archive [E]</button><div class="m3-bottom"><div class="m3-help"><strong>ZQSD / WASD</strong> marcher · <strong>← →</strong> tourner · <strong>E</strong> lire<br>Glissez la vue pour regarder autour de vous.</div><button id="m3-lock">Capturer la souris</button><div class="m3-pad" aria-label="Commandes tactiles"><button data-move="left" aria-label="Tourner à gauche">↶</button><button data-move="forward" aria-label="Avancer">↑</button><button data-move="right" aria-label="Tourner à droite">↷</button><button data-move="strafeLeft" aria-label="Déplacement gauche">←</button><button data-move="back" aria-label="Reculer">↓</button><button data-move="strafeRight" aria-label="Déplacement droite">→</button></div></div><div id="m3-intro" class="m3-intro"><div><p class="eyebrow">2046 / ROTONDE DES ARCHIVES</p><h2>Bienvenue dans le musée.</h2><p>Depuis la rotonde, explorez six galeries et leurs installations. Approchez-vous des panneaux pour lire les archives et préserver leurs fragments.</p><p class="small">ZQSD / WASD ou commandes tactiles. Vous pouvez aussi rejoindre chaque salle depuis le plan. La version classique reste accessible à tout moment.</p><button id="m3-start" class="primary">Commencer l’exploration</button> <button id="m3-cancel">Revenir au site</button></div></div></section></body></html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101a19" />
+    <meta
+      name="description"
+      content="Explorez quarante ans de réussites humaines, du passé documenté aux futurs imaginés."
+    />
+    <title>MÉMORIA — Musée de l'humanité</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script defer src="js/data.js"></script>
+    <script defer src="js/core.js"></script>
+    <script defer src="assets/photo-credits.js"></script>
+    <script defer src="js/app.js"></script>
+    <script defer src="js/detective.js"></script>
+    <script defer src="assets/sculpture.js"></script>
+    <script defer src="js/architecture.js"></script>
+    <script defer src="js/museum3d.js"></script>
+    <link rel="stylesheet" href="css/museum3d.css" />
+    <link rel="stylesheet" href="css/detective.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <header class="top">
+      <a class="brand" href="#accueil"><span class="brand-mark" aria-hidden="true">◈</span> MÉMORIA</a>
+      <nav aria-label="Navigation principale">
+        <a href="#salles">Salles</a><a href="#chronologie">Archives</a><a href="#mission">Carnet</a
+        ><a href="#quiz">Quiz</a>
+      </nav>
+      <button id="settings" class="subtle" type="button" aria-label="Options d'accessibilité">
+        Accessibilité
+      </button>
+    </header>
+    <main id="main">
+      <section id="accueil" class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">MUSÉE DES POSSIBLES <span aria-hidden="true">/</span> DE 2046 À 2026</p>
+          <h1>Le futur <em>s’efface.</em></h1>
+          <p class="lede">
+            En revenant de 2046, vous avez rapporté les découvertes qui ont changé le monde. Vos
+            souvenirs commencent à s’effacer.
+            <span id="mission-instruction">Sauvegardez le premier dans votre carnet.</span>
+          </p>
+          <div class="actions hero-actions">
+            <button class="primary" id="start-mission" type="button" aria-haspopup="dialog">
+              Préserver le premier souvenir
+            </button>
+            <button class="outline" type="button" data-enter-3d>Entrer dans le musée 3D</button>
+          </div>
+          <button class="text-action" id="start-tour">Suivre la visite guidée</button>
+          <div class="mission-meter">
+            <div class="mission-meter-text">
+              <span id="mission-phase">Premier souvenir disponible</span>
+              <span id="mission-meter-count">0 sur 17</span>
+            </div>
+            <progress
+              id="mission-meter-progress"
+              value="0"
+              max="17"
+              aria-label="Souvenirs préservés"
+            ></progress>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <img src="assets/mission-cover.webp" alt="" fetchpriority="high" />
+        </div>
+      </section>
+      <section id="salles" class="wrap section">
+        <div class="section-head">
+          <div>
+            <h2 id="salles-title" tabindex="-1">Les six salles</h2>
+            <p>Choisissez un thème pour retrouver ses archives.</p>
+          </div>
+          <a class="text-link" href="#chronologie">Voir toutes les archives ↗</a>
+        </div>
+        <div id="rooms" class="rooms"></div>
+      </section>
+      <section id="chronologie" class="wrap section" aria-labelledby="archives-title">
+        <div class="section-head">
+          <div>
+            <h2 id="archives-title">Chronologie des archives</h2>
+            <p>Explorez des faits documentés et des futurs imaginés, de 2006 à 2046.</p>
+          </div>
+        </div>
+        <div class="archive-tools">
+          <form class="filters" id="archive-filters" role="search" aria-label="Filtrer les archives">
+            <label class="filter-search"
+              >Rechercher<input id="search" type="search" placeholder="Ex. Webb, énergie, vaccin"
+            /></label>
+            <label
+              >Salle<select id="category">
+                <option value="all">Toutes les salles</option>
+              </select></label
+            >
+            <label
+              >Époque<select id="era">
+                <option value="all">Toutes</option>
+                <option value="real">Faits</option>
+                <option value="future">Fictions</option>
+              </select></label
+            >
+            <label
+              >Jusqu’en <output id="year-output" for="year">2046</output>
+              <input type="range" id="year" min="2006" max="2046" value="2046" />
+            </label>
+          </form>
+          <div id="active-filters" class="active-filters" aria-label="Filtres actifs" hidden></div>
+          <div class="dd-result">
+            <p id="result-count" role="status"></p>
+            <div class="result-actions">
+              <button id="clear" class="text-action" type="button" disabled>Effacer les filtres</button>
+              <button class="outline" id="dd-verify" type="button" aria-haspopup="dialog">
+                Vérifier le compteur
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="exhibits" class="exhibits"></div>
+        <noscript><p>Activez JavaScript pour accéder aux collections interactives.</p></noscript>
+      </section>
+      <section id="mission" class="mission section">
+        <div class="wrap mission-grid">
+          <div>
+            <h2>Votre carnet de mémoire</h2>
+            <p>
+              Consultez les archives, puis sauvegardez leurs fragments dans votre carnet. Votre
+              progression reste sur cet appareil.
+            </p>
+            <div class="progress-info">
+              <strong id="progress-label">0 / 17 fragments</strong
+              ><span id="progress-percent">0 %</span>
+            </div>
+            <progress id="progress" value="0" max="17">0 %</progress>
+            <p id="mission-message" role="status" class="small"></p>
+            <div class="actions">
+              <button class="primary" id="open-carnet">Ouvrir mon carnet</button
+              ><button class="outline" id="reset-progress">Effacer ma progression</button>
+            </div>
+          </div>
+          <div class="memory-panel">
+            <div class="memory-heading">
+              <p class="eyebrow">CARNET / COLLECTION</p>
+              <img
+                id="archive-signal"
+                src="assets/signal.webp"
+                alt=""
+                width="64"
+                height="64"
+                loading="lazy"
+              />
+            </div>
+            <div id="memory-grid" class="memory-grid" aria-hidden="true"></div>
+            <p class="small">Chaque fragment préservé rallume une partie de l'archive.</p>
+          </div>
+        </div>
+      </section>
+      <section id="quiz" class="wrap section">
+        <div class="section-head">
+          <div>
+            <h2 id="quiz-title" tabindex="-1">Que retenez-vous du voyage ?</h2>
+            <p>Testez vos connaissances, et distinguez les faits des futurs imaginés.</p>
+          </div>
+        </div>
+        <div id="quiz-box" class="quiz-box"></div>
+      </section>
+      <section class="wrap section future-note">
+        <h2>Votre idée pour 2046</h2>
+        <p>
+          Et si votre génération imaginait la prochaine réussite ? Écrivez un engagement ou une idée
+          pour 2046. Cette note reste uniquement dans votre navigateur.
+        </p>
+        <label for="pledge">Mon idée pour demain</label
+        ><textarea
+          id="pledge"
+          rows="3"
+          maxlength="500"
+          placeholder="En 2046, j'aimerais que…"
+        ></textarea>
+        <div class="actions">
+          <button id="save-pledge" class="primary">Conserver mon idée</button
+          ><button id="delete-pledge" class="outline">Effacer</button
+          ><span id="pledge-status" role="status"></span>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap footer">
+      <a class="brand" href="#accueil">◈ MÉMORIA</a>
+      <p>Nuit de l'Info 2026 · Sujet 1 · Un musée de fiction et de sciences.</p>
+      <button id="photo-credits" class="outline" type="button" aria-haspopup="dialog">
+        Crédits photos
+      </button>
+      <a
+        href="https://www.nuitdelinfo.com/materiel_communication/2026/sujets/LaNuitDeLInfo2026-Sujet-1-Musee-2026.pdf"
+        >Sujet officiel ↗</a
+      >
+    </footer>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="dialog-inner">
+        <button id="close-modal" class="close" aria-label="Fermer la fenêtre">×</button>
+        <div id="modal-content"></div>
+      </div>
+    </dialog>
+    <dialog id="dd-dialog" aria-labelledby="dd-title">
+      <header class="dd-dialog-header">
+        <h2 id="dd-title">Data Detective</h2>
+        <button id="dd-close" class="outline" type="button">Fermer</button>
+      </header>
+      <p id="dd-status" role="status" hidden></p>
+      <div id="dd-frame-host"></div>
+    </dialog>
+    <div class="sr-only" role="status" id="announce"></div>
+    <section id="museum3d" class="museum3d" hidden aria-label="Visite virtuelle du musée">
+      <canvas
+        id="museum-view"
+        tabindex="0"
+        aria-label="Vue du musée en trois dimensions. ZQSD ou WASD pour marcher, flèches gauche et droite pour tourner, E pour lire une archive."
+      ></canvas>
+      <div class="m3-top">
+        <div>
+          <div class="m3-brand">◈ MÉMORIA <span> / VISITE 3D</span></div>
+          <div id="m3-location" aria-live="polite">Hall central</div>
+        </div>
+        <div class="m3-actions">
+          <button id="m3-carnet">Carnet</button><button id="m3-exit">Quitter la 3D ×</button>
+        </div>
+      </div>
+      <details id="m3-plan" class="m3-map" open>
+        <summary>Plan et salles</summary>
+        <div class="m3-map-content">
+          <canvas id="m3-map" width="240" height="300" aria-label="Plan du musée"></canvas
+          ><label for="m3-jump">Accès direct</label
+          ><select id="m3-jump">
+            <option value="hall">Hall central</option></select
+          ><button id="m3-verify" type="button" aria-haspopup="dialog">Vérifier les archives</button>
+        </div>
+      </details>
+      <div class="m3-cross" aria-hidden="true">+</div>
+      <div id="m3-hint" class="m3-hint" role="status">Approchez-vous d’une exposition.</div>
+      <button id="m3-read" class="m3-read" disabled>Lire l’archive [E]</button>
+      <div class="m3-bottom">
+        <div class="m3-help">
+          <strong>ZQSD / WASD</strong> marcher · <strong>← →</strong> tourner ·
+          <strong>E</strong> lire<br />Glissez la vue pour regarder autour de vous.
+        </div>
+        <button id="m3-lock">Capturer la souris</button>
+        <div class="m3-pad" aria-label="Commandes tactiles">
+          <button data-move="left" aria-label="Tourner à gauche">↶</button
+          ><button data-move="forward" aria-label="Avancer">↑</button
+          ><button data-move="right" aria-label="Tourner à droite">↷</button
+          ><button data-move="strafeLeft" aria-label="Déplacement gauche">←</button
+          ><button data-move="back" aria-label="Reculer">↓</button
+          ><button data-move="strafeRight" aria-label="Déplacement droite">→</button>
+        </div>
+      </div>
+      <div id="m3-intro" class="m3-intro">
+        <div>
+          <h2>La rotonde des archives</h2>
+          <p>
+            Les fragments rapportés de 2046 sont dispersés dans les salles. Lisez une archive et
+            préservez-la dans votre carnet.
+          </p>
+          <p class="small">
+            Clavier : ZQSD / WASD pour marcher, flèches pour tourner. Sur écran tactile, utilisez les
+            commandes à l’écran.
+          </p>
+          <button id="m3-start" class="primary">Commencer l’exploration</button>
+          <button id="m3-cancel">Revenir au site</button>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

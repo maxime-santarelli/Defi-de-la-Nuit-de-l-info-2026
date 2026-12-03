@@ -13,10 +13,15 @@
     status.hidden = !message;
   }
 
+  function closeOnEscape(event) {
+    if (event.key === 'Escape') dialog.close();
+  }
+
   function open(snapshot, trigger) {
     if (dialog.open) return;
     origin = trigger;
-    const localHint = 'Lancez le serveur avec python data-detective/server.py, puis ouvrez http://127.0.0.1:8080.';
+    const localHint =
+      'Lancez le serveur avec python data-detective/server.py, puis ouvrez http://127.0.0.1:8080.';
     dialog.showModal();
     close.focus();
     if (location.protocol === 'file:') {
@@ -29,22 +34,28 @@
     frame.title = 'Vérification des archives avec Data Detective';
     frame.hidden = true;
     currentFrame = frame;
-    frame.addEventListener('load', async () => {
-      if (currentFrame !== frame) return;
-      try {
-        const detective = frame.contentWindow?.DataDetective;
-        if (!detective) {
-          showStatus(localHint);
-          return;
-        }
-        await detective.load(snapshot.rows, snapshot.context);
+    frame.addEventListener(
+      'load',
+      async () => {
         if (currentFrame !== frame) return;
-        frame.hidden = false;
-        showStatus('');
-      } catch (error) {
-        if (currentFrame === frame) showStatus(error.message || 'Impossible de charger la vérification.');
-      }
-    }, { once: true });
+        try {
+          const detective = frame.contentWindow?.DataDetective;
+          if (!detective) {
+            showStatus(localHint);
+            return;
+          }
+          await detective.load(snapshot.rows, snapshot.context);
+          if (currentFrame !== frame) return;
+          frame.contentDocument?.addEventListener('keydown', closeOnEscape);
+          frame.hidden = false;
+          showStatus('');
+        } catch (error) {
+          if (currentFrame === frame)
+            showStatus(error.message || 'Impossible de charger la vérification.');
+        }
+      },
+      { once: true },
+    );
     frame.src = '/detective/?embedded=1';
     host.append(frame);
   }

@@ -1,37 +1,359 @@
-.nav-3d{color:var(--accent);background:none;padding:0;font:inherit;font-weight:700}.museum3d[hidden]{display:none!important}.museum3d{position:fixed;inset:0;z-index:100;background:#101a19;color:#f3f1e7;overflow:hidden;font-family:system-ui,sans-serif;line-height:1.35}.museum3d button,.museum3d select{border:1px solid #6d8076;background:#142522ee;color:#f3f1e7;border-radius:8px;padding:10px 14px;font-weight:650;min-height:44px;touch-action:none}.museum3d button:hover{background:#32483d}.museum3d button:disabled{opacity:.5}.museum3d .primary{background:#d9f59b;color:#15211a;border-color:#d9f59b}.museum3d #museum-view{width:100%;height:100%;display:block;touch-action:none;outline:none}.m3-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 22px;background:linear-gradient(#0d1715ed,transparent);pointer-events:none}.m3-top button,.m3-map,.m3-bottom button{pointer-events:auto}.m3-brand{font-weight:800;letter-spacing:.13em;color:#d9f59b}.m3-brand span{font-size:.7rem;color:#c7d4ca}.m3-actions{display:flex;gap:8px}.m3-map{position:absolute;right:20px;top:88px;width:144px;border:1px solid #61776b;background:#101c19e8;border-radius:12px;padding:8px;display:grid;gap:5px;font-size:.72rem}.m3-map canvas{width:100%;height:auto}.m3-map select{width:100%;min-height:36px;font-size:.72rem;padding:5px}.m3-cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:26px;text-shadow:0 1px 5px #000;pointer-events:none}.m3-hint{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);text-align:center;max-width:min(75%,560px);width:max-content;padding:9px 16px;border:1px solid #5b7365;background:#0b1714e8;border-radius:9px;font-size:.9rem;pointer-events:none}.m3-read{position:absolute;bottom:78px;left:50%;transform:translateX(-50%)}.m3-bottom{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:end;justify-content:space-between;gap:12px;padding:15px 20px;pointer-events:none;background:linear-gradient(transparent,#0b1714d9)}.m3-help{font-size:.76rem;text-shadow:0 1px 3px #000}.m3-pad{display:grid;grid-template-columns:repeat(3,44px);gap:4px}.m3-pad button{padding:0;font-size:1.2rem}.m3-intro{position:absolute;inset:0;display:grid;place-items:center;background:#081411b0;padding:20px;backdrop-filter:blur(4px)}.m3-intro[hidden]{display:none}.m3-intro>div{max-width:530px;background:#172923;border:1px solid #6d8076;padding:30px;border-radius:18px;box-shadow:0 20px 70px #0008}.m3-intro h2{margin-bottom:20px}.m3-intro button{margin-top:22px}.m3-intro p{margin-bottom:12px}.museum3d #m3-location{font-size:.85rem;margin-top:5px}.museum3d button:focus-visible,.museum3d select:focus-visible{outline:3px solid #f6cb96;outline-offset:2px}body.m3-open{overflow:hidden}dialog::backdrop{background:#07120ed0}@media(max-width:700px){.m3-top{padding:10px}.m3-brand span{display:none}.m3-actions button{font-size:.72rem;padding:7px}.m3-map{top:72px;right:10px;width:105px}.m3-bottom{padding:10px}.m3-help{display:none}.m3-bottom #m3-lock{display:none}.m3-pad{margin-left:auto}.m3-hint{bottom:165px;font-size:.78rem}.m3-read{bottom:112px}.m3-intro>div{padding:20px}.m3-intro h2{font-size:2rem}}@media(pointer:coarse){#m3-lock{display:none}}
-.museum3d{
-  --m3-ink:#f6eee0;
-  --m3-gold:#e9cb94;
-  --m3-panel:#211e20ed;
-  --m3-edge:#b49e735c;
-  background:#242020;color:var(--m3-ink)
+.museum3d[hidden] {
+  display: none !important;
 }
-.museum3d button,.museum3d select{border-color:var(--m3-edge);background:var(--m3-panel);color:var(--m3-ink)}
-.museum3d button:hover{background:#39302b}
-.museum3d .primary{background:var(--m3-gold);border-color:var(--m3-gold);color:#322417}
-.museum3d .primary:hover{background:#ffe5b5}
-.m3-brand{color:var(--m3-gold)}
-.m3-brand span{color:#e5dac9}
-.m3-top{background:linear-gradient(#1a1718de,transparent)}
-.m3-map{
-  border-color:var(--m3-edge);background:var(--m3-panel);
-  box-shadow:0 12px 26px #0e0a0a30
+.museum3d {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #101a19;
+  color: #f3f1e7;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+  line-height: 1.35;
 }
-.m3-map label{color:#e5dac9}
-.m3-hint{border-color:var(--m3-edge);background:var(--m3-panel)}
-.m3-read:disabled{visibility:hidden}
-.m3-bottom{background:linear-gradient(transparent,#201a18c9)}
-.m3-intro{background:#221a15a8}
-.m3-intro>div{background:#272222;border-color:var(--m3-edge);border-radius:24px;padding:clamp(20px,4vw,36px)}
-.m3-intro .eyebrow{color:var(--m3-gold)}
-.m3-cross{color:#ffebbb;font-size:20px;opacity:.76}
-@media (hover:hover) and (pointer:fine) and (min-width:701px){
-  .m3-pad{display:none}
-  .m3-hint{bottom:106px}
-  .m3-read{bottom:52px}
+.museum3d button,
+.museum3d select {
+  border: 1px solid #6d8076;
+  background: #142522ee;
+  color: #f3f1e7;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-weight: 650;
+  min-height: 44px;
+  touch-action: none;
 }
-@media(max-width:700px){
-  .m3-map{width:100px}
-  .m3-intro>div{max-height:calc(100dvh - 40px);overflow:auto}
-  .m3-intro button{margin-top:12px}
+.museum3d button:hover {
+  background: #32483d;
+}
+.museum3d button:disabled {
+  opacity: 0.5;
+}
+.museum3d .primary {
+  background: #d9f59b;
+  color: #15211a;
+  border-color: #d9f59b;
+}
+.museum3d #museum-view {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+.m3-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 22px;
+  background: linear-gradient(#0d1715ed, transparent);
+  pointer-events: none;
+}
+.m3-top button,
+.m3-map,
+.m3-bottom button {
+  pointer-events: auto;
+}
+.m3-brand {
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  color: #d9f59b;
+}
+.m3-brand span {
+  font-size: 0.7rem;
+  color: #c7d4ca;
+}
+.m3-actions {
+  display: flex;
+  gap: 8px;
+}
+.m3-map {
+  position: absolute;
+  right: 20px;
+  top: 88px;
+  width: 144px;
+  border: 1px solid #61776b;
+  background: #101c19e8;
+  border-radius: 12px;
+  padding: 8px;
+  display: grid;
+  gap: 5px;
+  font-size: 0.72rem;
+}
+.m3-map canvas {
+  width: 100%;
+  height: auto;
+}
+.m3-map select {
+  width: 100%;
+  min-height: 36px;
+  font-size: 0.72rem;
+  padding: 5px;
+}
+.m3-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 26px;
+  text-shadow: 0 1px 5px #000;
+  pointer-events: none;
+}
+.m3-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 132px;
+  transform: translateX(-50%);
+  text-align: center;
+  max-width: min(75%, 560px);
+  width: max-content;
+  padding: 9px 16px;
+  border: 1px solid #5b7365;
+  background: #0b1714e8;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+.m3-read {
+  position: absolute;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.m3-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px;
+  pointer-events: none;
+  background: linear-gradient(transparent, #0b1714d9);
+}
+.m3-help {
+  font-size: 0.76rem;
+  text-shadow: 0 1px 3px #000;
+}
+.m3-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 4px;
+}
+.m3-pad button {
+  padding: 0;
+  font-size: 1.2rem;
+}
+.m3-intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #081411b0;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.m3-intro[hidden] {
+  display: none;
+}
+.m3-intro > div {
+  max-width: 530px;
+  background: #172923;
+  border: 1px solid #6d8076;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 20px 70px #0008;
+}
+.m3-intro h2 {
+  margin-bottom: 20px;
+}
+.m3-intro button {
+  margin-top: 22px;
+}
+.m3-intro p {
+  margin-bottom: 12px;
+}
+.museum3d #m3-location {
+  font-size: 0.85rem;
+  margin-top: 5px;
+}
+.museum3d button:focus-visible,
+.museum3d select:focus-visible {
+  outline: 3px solid #f6cb96;
+  outline-offset: 2px;
+}
+body.m3-open {
+  overflow: hidden;
+}
+dialog::backdrop {
+  background: #07120ed0;
+}
+@media (max-width: 700px) {
+  .m3-top {
+    padding: 10px;
+  }
+  .m3-brand span {
+    display: none;
+  }
+  .m3-actions button {
+    font-size: 0.72rem;
+    padding: 7px;
+  }
+  .m3-map {
+    top: 72px;
+    right: 10px;
+    width: 105px;
+  }
+  .m3-bottom {
+    padding: 10px;
+  }
+  .m3-help {
+    display: none;
+  }
+  .m3-bottom #m3-lock {
+    display: none;
+  }
+  .m3-pad {
+    margin-left: auto;
+  }
+  .m3-hint {
+    bottom: 165px;
+    font-size: 0.78rem;
+  }
+  .m3-read {
+    bottom: 112px;
+  }
+  .m3-intro > div {
+    padding: 20px;
+  }
+  .m3-intro h2 {
+    font-size: 2rem;
+  }
+}
+@media (pointer: coarse) {
+  #m3-lock {
+    display: none;
+  }
+}
+.museum3d {
+  --m3-ink: #f6eee0;
+  --m3-gold: #e9cb94;
+  --m3-panel: #211e20ed;
+  --m3-edge: #b49e735c;
+  background: #242020;
+  color: var(--m3-ink);
+}
+.museum3d button,
+.museum3d select {
+  border-color: var(--m3-edge);
+  background: var(--m3-panel);
+  color: var(--m3-ink);
+}
+.museum3d button:hover {
+  background: #39302b;
+}
+.museum3d .primary {
+  background: var(--m3-gold);
+  border-color: var(--m3-gold);
+  color: #322417;
+}
+.museum3d .primary:hover {
+  background: #ffe5b5;
+}
+.m3-brand {
+  color: var(--m3-gold);
+}
+.m3-brand span {
+  color: #e5dac9;
+}
+.m3-top {
+  background: linear-gradient(#1a1718de, transparent);
+}
+.m3-map {
+  border-color: var(--m3-edge);
+  background: var(--m3-panel);
+  box-shadow: 0 12px 26px #0e0a0a30;
+}
+.m3-map label {
+  color: #e5dac9;
+}
+.m3-map summary {
+  min-height: 38px;
+  padding: 7px 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.m3-map summary:focus-visible {
+  outline: 2px solid var(--m3-gold);
+  outline-offset: -2px;
+  border-radius: 5px;
+}
+.m3-map-content {
+  display: grid;
+  gap: 6px;
+}
+.m3-map:not([open]) .m3-map-content {
+  display: none;
+}
+.m3-hint {
+  border-color: var(--m3-edge);
+  background: var(--m3-panel);
+}
+.m3-read:disabled {
+  visibility: hidden;
+}
+.m3-bottom {
+  background: linear-gradient(transparent, #201a18c9);
+}
+.m3-intro {
+  background: #221a15a8;
+}
+.m3-intro > div {
+  background: #272222;
+  border-color: var(--m3-edge);
+  border-radius: 24px;
+  padding: clamp(20px, 4vw, 36px);
+}
+.m3-intro .eyebrow {
+  color: var(--m3-gold);
+}
+.m3-cross {
+  color: #ffebbb;
+  font-size: 20px;
+  opacity: 0.76;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) {
+  .m3-pad {
+    display: none;
+  }
+  .m3-hint {
+    bottom: 106px;
+  }
+  .m3-read {
+    bottom: 52px;
+  }
+}
+@media (max-width: 700px) {
+  .m3-map {
+    width: min(154px, calc(100vw - 20px));
+    top: 62px;
+  }
+  .m3-map:not([open]) {
+    width: auto;
+  }
+  .m3-intro > div {
+    max-height: calc(100dvh - 40px);
+    overflow: auto;
+  }
+  .m3-intro button {
+    margin-top: 12px;
+  }
 }
