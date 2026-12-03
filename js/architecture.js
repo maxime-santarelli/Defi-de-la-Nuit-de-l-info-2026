@@ -5,6 +5,7 @@
   const atrium = { z: 5.85, radius: 5.85 };
   const opening = Math.asin(3 / atrium.radius);
   const corridor = { start: atrium.z + atrium.radius * Math.cos(opening), end: 54 };
+  const arcade = { x: 0, z: corridor.end - 2.1 };
   const aisles = [
     { tint: '#efd0a0', stone: '#625342', dark: '#302620' },
     { tint: '#bbd7ab', stone: '#536759', dark: '#223731' },
@@ -271,7 +272,7 @@
     floor(-3, start, 3, end, 0, '#45443d', finishes.floor);
     for (const x of [-2.57, -2.44, 2.44, 2.57])
       floor(x, start, x + 0.032, end, 0.009, '#b49966', finishes.brass);
-    wall(-3, end, 3, end, '#54493d', 4.5, true, finishes.stone);
+    wall(-3, end, 3, end, '#54493d', 3.7, true, finishes.stone);
     for (const side of [-1, 1]) {
       let openFrom = start;
       for (const room of rooms3d.filter((r) => r.side === side)) {
@@ -320,14 +321,10 @@
     for (let i = 0; i < 18; i++) {
       const a = (i * Math.PI) / 18,
         b = ((i + 1) * Math.PI) / 18;
-      face(
-        vault(a, start),
-        vault(b, start),
-        vault(b, end),
-        vault(a, end),
-        i % 2 ? '#5f574c' : '#746a59',
-        finishes.stone,
-      );
+      const endA = vault(a, end);
+      const endB = vault(b, end);
+      face(vault(a, start), vault(b, start), endB, endA, i % 2 ? '#5f574c' : '#746a59', finishes.stone);
+      face(at(endA, 3.7), at(endB, 3.7), endB, endA, '#54493d', finishes.stone);
     }
     for (let z = start + 0.055; z < end; z += 3.48) {
       arch((u, y) => [u, y, z], 2.94, 3.64, 1.51, 0.12, '#7f705a', finishes.stone);
@@ -337,11 +334,45 @@
     panelZ(
       end - 0.035,
       0,
-      1.14,
+      3.34,
       4.7,
-      2.24,
+      0.91,
       signTexture('Transmission de 2046', 'Un souvenir préservé peut encore être transmis.', '#edcf99'),
     );
+  }
+
+  function arcadeCabinet({ box, cylinder, floor, panelZ, signTexture, arcadeTexture, obstacles }) {
+    const { x, z } = arcade;
+    const wood = '#624335';
+    const metal = '#252b2a';
+    const mint = '#a0e3c2';
+    obstacles.push({ x, z: z + 0.3, radius: 1.16 });
+    floor(-1.28, z - 1.36, 1.28, z + 1.18, 0.012, '#40342b', finishes.floor);
+    box(x, z + 0.4, 1.72, 1.02, 0.1, metal, 0.012, finishes.stone);
+    box(x, z + 0.41, 1.62, 0.93, 0.97, wood, 0.112, finishes.stone);
+    box(x, z - 0.095, 1.43, 0.055, 0.69, metal, 0.23, finishes.stone);
+    box(x, z + 0.43, 1.59, 0.88, 1.43, metal, 1.09, finishes.stone);
+    for (const side of [-1, 1]) {
+      box(x + side * 0.79, z + 0.38, 0.12, 0.97, 2.43, wood, 0.101, finishes.stone);
+      box(x + side * 0.79, z - 0.118, 0.039, 0.036, 1.29, mint, 1.18, finishes.light);
+    }
+
+    box(x, z + 0.01, 1.55, 0.095, 0.99, brass, 1.34, finishes.brass);
+    panelZ(z - 0.041, x, 1.415, 1.41, 0.84, arcadeTexture());
+    box(x, z + 0.045, 1.63, 0.16, 0.3, metal, 2.34, finishes.stone);
+    panelZ(z - 0.039, x, 2.365, 1.53, 0.24, signTexture('Borne d’arcade', '', mint));
+    box(x, z - 0.097, 1.55, 0.44, 0.13, metal, 1.06, finishes.stone);
+
+    cylinder(x - 0.43, z - 0.17, 1.192, 0.085, 0.024, '#514f3f', brass);
+    cylinder(x - 0.43, z - 0.17, 1.216, 0.022, 0.105, metal, '#b8a97d');
+    cylinder(x - 0.43, z - 0.17, 1.321, 0.064, 0.06, '#783d35', '#d07159');
+    for (const [offset, color] of [
+      [0.21, mint],
+      [0.39, '#e7b77a'],
+      [0.57, '#da8d76'],
+    ]) {
+      cylinder(x + offset, z - 0.16, 1.192, 0.056, 0.028, metal, color, finishes.light);
+    }
   }
 
   function installation(scene, room) {
@@ -576,8 +607,9 @@
     };
     rotunda(scene);
     promenade(scene);
+    arcadeCabinet(scene);
     for (const room of rooms3d) gallery(scene, room);
   }
 
-  window.MemoriaArchitecture = { atrium, corridor, rooms: rooms3d, roomLimit, spawn, build };
+  window.MemoriaArchitecture = { atrium, corridor, arcade, rooms: rooms3d, roomLimit, spawn, build };
 })();
