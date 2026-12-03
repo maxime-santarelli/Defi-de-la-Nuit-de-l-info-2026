@@ -1,5 +1,6 @@
 """Journal SQLite append-only applicatif, chaîne HMAC vérifiable."""
 import sqlite3, json, hmac, hashlib, os, secrets
+from contextlib import closing, contextmanager
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -28,8 +29,10 @@ class Audit:
             for op in ('UPDATE', 'DELETE'):
                 c.execute(f"CREATE TRIGGER IF NOT EXISTS no_{op.lower()} BEFORE {op} ON audit BEGIN SELECT RAISE(ABORT,'append-only'); END")
 
+    @contextmanager
     def connect(self):
-        return sqlite3.connect(self.db, timeout=10)
+        with closing(sqlite3.connect(self.db, timeout=10)) as connection, connection:
+            yield connection
 
     def mac(self, prev, actor, payload):
         return hmac.new(self.key, canonical([prev, actor, payload]).encode(), hashlib.sha256).hexdigest()

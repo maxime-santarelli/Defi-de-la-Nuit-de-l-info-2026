@@ -109,6 +109,21 @@ class HTTP(unittest.TestCase):
                 r = c.getresponse()
                 self.assertEqual(r.status, 200)
                 self.assertIn(b'dd-verify', r.read())
+                for path, mime in [
+                    ('/js/architecture.js', 'text/javascript; charset=utf-8'),
+                    ('/js/detective.js', 'text/javascript; charset=utf-8'),
+                    ('/assets/events/higgs.webp', 'image/webp'),
+                    ('/assets/sculpture.glb', 'model/gltf-binary'),
+                ]:
+                    c.request('GET', path)
+                    r = c.getresponse()
+                    self.assertEqual(r.status, 200, path)
+                    self.assertEqual(r.getheader('Content-Type'), mime)
+                    self.assertTrue(r.read(), path)
+                c.request('GET', '/assets/events/absent.webp')
+                r = c.getresponse()
+                self.assertEqual(r.status, 404)
+                r.read()
                 c.request('GET', '/detective/?embedded=1')
                 r = c.getresponse()
                 self.assertEqual(r.status, 200)

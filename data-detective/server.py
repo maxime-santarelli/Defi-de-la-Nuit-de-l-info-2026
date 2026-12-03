@@ -19,6 +19,33 @@ BASE = Path(__file__).resolve().parent
 MUSEUM = BASE.parent / 'memoria'
 DEMO = json.loads((BASE / 'demo.json').read_text(encoding='utf-8'))
 LOCK = threading.RLock()
+MUSEUM_FILES = {
+    '/': 'index.html',
+    '/index.html': 'index.html',
+    '/css/style.css': 'css/style.css',
+    '/css/museum3d.css': 'css/museum3d.css',
+    '/css/detective.css': 'css/detective.css',
+    '/js/data.js': 'js/data.js',
+    '/js/core.js': 'js/core.js',
+    '/js/app.js': 'js/app.js',
+    '/js/detective.js': 'js/detective.js',
+    '/js/architecture.js': 'js/architecture.js',
+    '/js/museum3d.js': 'js/museum3d.js',
+}
+MUSEUM_ASSET = re.compile(r'/assets/(?:[a-z][a-z0-9-]*\.(?:webp|js|glb)|events/[a-z][a-z0-9-]*\.webp)')
+DETECTIVE_FILES = {
+    '/detective/': 'index.html',
+    '/detective/index.html': 'index.html',
+    '/detective/style.css': 'style.css',
+    '/detective/ui.js': 'ui.js',
+}
+STATIC_TYPES = {
+    '.html': 'text/html; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.webp': 'image/webp',
+    '.glb': 'model/gltf-binary',
+}
 
 class App:
 
@@ -185,21 +212,20 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith('/api/'):
             return self.handle_api()
         # Liste fermée : les fichiers privés et le code Python ne sont jamais servis.
-        museum_files = {'/': 'index.html', '/index.html': 'index.html',
-                        '/css/style.css': 'css/style.css', '/css/museum3d.css': 'css/museum3d.css',
-                        '/css/detective.css': 'css/detective.css', '/js/data.js': 'js/data.js',
-                        '/js/core.js': 'js/core.js', '/js/app.js': 'js/app.js',
-                        '/js/museum3d.js': 'js/museum3d.js'}
-        detective_files = {'/detective/': 'index.html', '/detective/index.html': 'index.html',
-                           '/detective/style.css': 'style.css', '/detective/ui.js': 'ui.js'}
-        if path in museum_files:
-            file, museum = MUSEUM / museum_files[path], True
-        elif path in detective_files:
-            file, museum = BASE / 'static' / detective_files[path], False
+        if path in MUSEUM_FILES:
+            file, museum = MUSEUM / MUSEUM_FILES[path], True
+        elif MUSEUM_ASSET.fullmatch(path):
+            file = (MUSEUM / path[1:]).resolve()
+            if not file.is_relative_to(MUSEUM / 'assets'):
+                return self.json(404, {'error': 'Introuvable.'})
+            museum = True
+        elif path in DETECTIVE_FILES:
+            file, museum = BASE / 'static' / DETECTIVE_FILES[path], False
         else:
             return self.json(404, {'error': 'Introuvable.'})
-        mime = {'.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript'}[file.suffix]
-        self.response(200, file.read_bytes(), mime + '; charset=utf-8', museum=museum)
+        if not file.is_file() or file.suffix not in STATIC_TYPES:
+            return self.json(404, {'error': 'Introuvable.'})
+        self.response(200, file.read_bytes(), STATIC_TYPES[file.suffix], museum=museum)
 
     def do_POST(self):
         self.handle_api(True)
