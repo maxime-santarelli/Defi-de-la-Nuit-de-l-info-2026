@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Detective | MÉMORIA</title>
+  <link rel="stylesheet" href="/detective/style.css">
+  <script src="/detective/ui.js" defer></script>
+</head>
+<body>
+  <main class="dd" id="detective">
+    <header class="top">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">DD</span><div><h1>Data Detective</h1><p>Contrôle du catalogue · MÉMORIA</p></div></div>
+      <span class="tag">Nuit de l’Info 2026</span>
+    </header>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Chronologie du musée</p>
+        <h2>Nombre d’archives affichées</h2>
+        <p id="mode" class="muted">Chargement du catalogue…</p>
+        <div class="value" id="result">—</div>
+        <p id="resultid" class="muted"></p><p id="context" class="muted"></p>
+      </div>
+      <div class="hero-actions">
+        <button id="open" aria-expanded="false" aria-controls="proof" disabled>Vérifier ce résultat</button>
+        <button class="secondary" id="demo" disabled>Recharger la démo</button>
+      </div>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section id="proof" hidden>
+      <div class="cards">
+        <article><p>Archives sans anomalie</p><strong id="quality">—</strong><small>Selon les règles de contrôle</small></article>
+        <article><p>Anomalies détectées</p><strong id="count">—</strong><small id="pending"></small></article>
+        <article><p>Nombre d’origine</p><strong id="baseline">—</strong><small>Avant toute modification</small></article>
+      </div>
+      <section class="panel">
+        <h2>D’où vient ce nombre ?</h2>
+        <p class="muted">Source : catalogue js/data.js, filtré par MemoriaCore.filterExhibits. Le tableau est un instantané des résultats retenus.</p>
+        <div class="scroll"><table><thead><tr><th>Ligne</th><th>Identifiant</th><th>Titre</th><th>Année</th><th>Salle</th><th>Époque</th><th>Vérification</th></tr></thead><tbody id="sources"></tbody></table></div>
+        <p class="formula">Nombre affiché = nombre de lignes retournées par les filtres (list.length)</p>
+        <p id="steps"></p>
+        <p class="muted">Le compteur compte chaque ligne, même si elle est en double ou contient une erreur. La simulation intervient après le filtrage : elle ne modifie ni les filtres ni le musée.</p>
+      </section>
+      <section class="panel">
+        <div class="heading"><h2>Tester une erreur de données</h2><span class="tag">Mode simulation</span></div>
+        <p>Choisissez une archive et observez ce que change une erreur dans le calcul. Les données d’origine ne seront pas modifiées.</p>
+        <label for="row">Archive à modifier</label><select id="row"></select>
+        <div class="actions" id="simulate">
+          <button data-action="duplicate">Dupliquer l’archive</button>
+          <button data-action="missing">Effacer le titre</button>
+          <button data-action="inconsistent">Inverser fait / fiction</button>
+          <button data-action="range">Année hors limites</button>
+          <button data-action="type">Année en texte</button>
+          <button data-action="contradiction">Créer une contradiction</button>
+          <button data-action="restore" class="secondary restore">Restaurer les données</button>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Quel serait l’effet des corrections ?</h2>
+        <div class="compare">
+          <div><span>Nombre actuel</span><strong id="before">—</strong><progress id="barbefore" max="100" value="0"></progress></div>
+          <div><span>Après corrections proposées</span><strong id="after">—</strong><progress id="barafter" max="100" value="0"></progress></div>
+        </div>
+        <p id="difference"></p><p id="estimateSteps" class="muted"></p><p id="caveat" class="muted"></p>
+      </section>
+      <section class="panel">
+        <h2>Anomalies à examiner</h2>
+        <p class="muted">Aucune correction n’est appliquée sans votre accord.</p>
+        <div id="anomalies"></div>
+      </section>
+      <section class="panel">
+        <div class="heading"><h2>Historique des vérifications</h2><button id="refresh" class="secondary">Actualiser</button></div>
+        <p id="integrity" class="muted"></p>
+        <div class="filters"><label>Rechercher <input id="search" type="search" placeholder="Archive, motif, anomalie…"></label><label>Décision <select id="filter"><option value="">Toutes</option><option value="detected">Détectée</option><option value="accept">Acceptée</option><option value="review">À vérifier</option></select></label></div>
+        <div class="scroll"><table><thead><tr><th>Date</th><th>Résultat</th><th>Anomalie</th><th>Avant</th><th>Proposition</th><th>Décision</th><th>Motif</th></tr></thead><tbody id="history"></tbody></table></div>
+      </section>
+    </section>
+    <footer>Data Detective · BGH Experts & Conseils — défi Nuit de l’Info. Les erreurs sont simulées sur une copie ; les archives du musée restent intactes.</footer>
+  </main>
+</body>
+</html>
