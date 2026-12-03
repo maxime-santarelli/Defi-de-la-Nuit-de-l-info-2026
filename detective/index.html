@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr" data-backend="browser">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data Detective | MÉMORIA</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="engine.js" defer></script>
+    <script src="browser-api.js" defer></script>
+    <script src="ui.js" defer></script>
+  </head>
+  <body>
+    <main class="dd" id="detective">
+      <header class="top">
+        <h1>Data Detective</h1>
+        <a href="../">Retour au musée</a>
+      </header>
+      <section class="hero">
+        <div>
+          <h2>Archives examinées</h2>
+          <div class="value" id="result">—</div>
+          <p id="context" class="muted"></p>
+          <p id="mode" class="muted">Chargement du catalogue…</p>
+        </div>
+        <div class="hero-actions">
+          <button id="open" aria-expanded="false" aria-controls="proof" disabled>
+            Vérifier ce résultat
+          </button>
+          <button class="secondary" id="demo" disabled>Recharger la démo</button>
+        </div>
+      </section>
+      <p id="notice" role="status" aria-live="polite" tabindex="-1"></p>
+      <section id="proof" hidden>
+        <nav class="proof-nav" aria-label="Aller à une étape de la vérification">
+          <a href="#dd-sources">Données sources</a>
+          <a href="#dd-simulation">Rejouer le cas</a>
+          <a href="#dd-decisions">Décider</a>
+          <a href="#dd-history">Journal</a>
+        </nav>
+        <dl class="metrics">
+          <div>
+            <dt>Archives sans anomalie</dt>
+            <dd id="quality">—</dd>
+          </div>
+          <div>
+            <dt>Anomalies détectées</dt>
+            <dd id="count">—</dd>
+            <dd class="muted" id="pending" hidden></dd>
+          </div>
+          <div>
+            <dt>Nombre d’origine</dt>
+            <dd id="baseline">—</dd>
+          </div>
+        </dl>
+        <section id="dd-sources" class="panel">
+          <h2>D’où vient ce nombre ?</h2>
+          <p class="muted">
+            Le tableau reprend les lignes transmises par le musée après application de vos filtres.
+          </p>
+          <div class="scroll" tabindex="0" role="region" aria-label="Tableau des archives examinées">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ligne</th>
+                  <th>Identifiant</th>
+                  <th>Titre</th>
+                  <th>Année</th>
+                  <th>Code de salle</th>
+                  <th>Type</th>
+                  <th>Vérification</th>
+                </tr>
+              </thead>
+              <tbody id="sources"></tbody>
+            </table>
+          </div>
+          <p class="formula">
+            Chaque ligne compte pour une archive, même en cas de doublon ou d’erreur.
+          </p>
+          <p id="steps"></p>
+          <p id="resultid" class="muted"></p>
+        </section>
+        <section id="dd-simulation" class="panel" aria-labelledby="dd-case-title">
+          <h2 id="dd-case-title">Rejouer un doublon</h2>
+          <p id="replay-description">
+            La simulation ajoute une copie d’une archive au résultat affiché.
+          </p>
+          <div class="actions">
+            <button
+              id="replay"
+              class="primary"
+              type="button"
+              aria-describedby="replay-description"
+              disabled
+            >
+              Simuler un doublon
+            </button>
+            <button id="reset-case" type="button" hidden>Restaurer le résultat initial</button>
+          </div>
+          <div id="dd-comparison" class="comparison" tabindex="-1" hidden>
+            <h3>Effet sur le compteur</h3>
+            <dl class="metrics">
+              <div>
+                <dt>Résultat initial</dt>
+                <dd id="compare-original">—</dd>
+              </div>
+              <div>
+                <dt>Résultat observé</dt>
+                <dd id="before">—</dd>
+              </div>
+              <div>
+                <dt>Estimation après correction</dt>
+                <dd id="after">—</dd>
+              </div>
+            </dl>
+            <p id="duplicate-evidence" hidden></p>
+            <p id="difference" class="formula"></p>
+            <p id="caveat" class="muted"></p>
+            <a id="open-decision" href="#dd-decisions">Examiner l’anomalie</a>
+          </div>
+          <details class="other-cases">
+            <summary>Autres simulations</summary>
+            <label for="row">Archive à modifier</label>
+            <select id="row"></select>
+            <div class="actions" id="simulate">
+              <button data-action="duplicate" type="button">Dupliquer l’archive</button>
+              <button data-action="missing" type="button">Effacer le titre</button>
+              <button data-action="inconsistent" type="button">Inverser fait / fiction</button>
+              <button data-action="range" type="button">Année hors limites</button>
+              <button data-action="type" type="button">Année en texte</button>
+              <button data-action="contradiction" type="button">Créer une contradiction</button>
+            </div>
+          </details>
+        </section>
+        <section id="dd-decisions" class="panel">
+          <h2>Décider de la correction</h2>
+          <div id="anomalies"></div>
+        </section>
+        <section id="dd-history" class="panel">
+          <div class="heading">
+            <h2>Journal des décisions</h2>
+            <button id="refresh" class="secondary">Actualiser</button>
+          </div>
+          <article id="receipt" class="receipt" tabindex="-1" hidden></article>
+          <p id="integrity" class="muted"></p>
+          <div class="filters">
+            <label
+              >Rechercher
+              <input id="search" type="search" placeholder="Archive, motif, anomalie…" /></label
+            ><label
+              >Décision
+              <select id="filter">
+                <option value="">Toutes</option>
+                <option value="detected">Détectée</option>
+                <option value="accept">Acceptée</option>
+                <option value="review">À vérifier</option>
+              </select></label
+            >
+          </div>
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Tableau du journal des vérifications"
+          >
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Résultat</th>
+                  <th>Anomalie</th>
+                  <th>Données contrôlées</th>
+                  <th>Proposition</th>
+                  <th>Décision</th>
+                  <th>Motif</th>
+                  <th>Compteur avant / après</th>
+                </tr>
+              </thead>
+              <tbody id="history"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+      <footer>Data Detective · BGH Experts &amp; Conseils · Nuit de l’Info 2026</footer>
+    </main>
+  </body>
+</html>

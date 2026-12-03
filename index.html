@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f0e5" />
+    <meta
+      name="description"
+      content="Explorez quarante ans de réussites humaines, du passé documenté aux futurs imaginés."
+    />
+    <title>MÉMORIA — Musée des possibles</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script defer src="js/data.js"></script>
+    <script defer src="js/core.js"></script>
+    <script defer src="assets/photo-credits.js"></script>
+    <script defer src="js/app.js"></script>
+    <script defer src="js/detective.js"></script>
+    <script defer src="assets/sculpture.js"></script>
+    <script defer src="js/architecture.js"></script>
+    <script defer src="js/museum3d.js"></script>
+    <link rel="stylesheet" href="css/museum3d.css" />
+    <link rel="stylesheet" href="css/detective.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <header class="top wrap">
+      <a class="brand" href="#accueil">Mémoria</a>
+      <nav aria-label="Navigation principale">
+        <a href="#salles">Salles</a><a href="#chronologie">Archives</a><a href="#mission">Carnet</a
+        ><a href="#quiz">Quiz</a>
+      </nav>
+      <button id="settings" class="subtle" type="button" aria-label="Options d'accessibilité">
+        Accessibilité
+      </button>
+    </header>
+    <main id="main">
+      <section id="accueil" class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">Musée des possibles</p>
+          <h1>Le futur s’efface.</h1>
+          <p class="lede">
+            De retour de 2046, vous rapportez dix-sept fragments. Les uns racontent des découvertes
+            réelles, les autres des futurs possibles. À vous de les consigner dans votre carnet.
+          </p>
+          <div class="actions hero-actions">
+            <button class="primary" id="start-mission" type="button" aria-haspopup="dialog">
+              Préserver le premier souvenir
+            </button>
+            <button class="outline" type="button" data-enter-3d>Entrer dans le musée 3D</button>
+          </div>
+          <button class="text-action" id="start-tour" type="button">Suivre la visite guidée</button>
+        </div>
+        <figure class="hero-art">
+          <img src="assets/mission-cover.webp" alt="" fetchpriority="high" />
+          <figcaption>Musée des Arts et Métiers, Paris</figcaption>
+        </figure>
+      </section>
+      <section id="salles" class="wrap section">
+        <header class="section-head">
+          <h2 id="salles-title" tabindex="-1">Les six salles</h2>
+        </header>
+        <div id="rooms" class="rooms"></div>
+      </section>
+      <section id="chronologie" class="wrap section" aria-labelledby="archives-title">
+        <header class="section-head">
+          <h2 id="archives-title">Archives</h2>
+          <p>De 2006 à 2046</p>
+        </header>
+        <div class="archive-tools">
+          <form class="filters" id="archive-filters" role="search" aria-label="Filtrer les archives">
+            <label class="filter-search"
+              >Rechercher<input id="search" type="search" placeholder="Ex. Webb, énergie, vaccin"
+            /></label>
+            <label
+              >Salle<select id="category">
+                <option value="all">Toutes les salles</option>
+              </select></label
+            >
+            <label
+              >Époque<select id="era">
+                <option value="all">Toutes</option>
+                <option value="real">Faits</option>
+                <option value="future">Fictions</option>
+              </select></label
+            >
+            <label>
+              <span>Jusqu’en <output id="year-output" for="year">2046</output></span>
+              <input type="range" id="year" min="2006" max="2046" value="2046" />
+            </label>
+          </form>
+          <div id="active-filters" class="active-filters" aria-label="Filtres actifs" hidden></div>
+          <div class="dd-result">
+            <p id="result-count" role="status"></p>
+            <div class="result-actions">
+              <button id="clear" class="text-action" type="button" disabled>Effacer les filtres</button>
+              <button class="outline" id="dd-verify" type="button" aria-haspopup="dialog">
+                Vérifier le compteur
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="exhibits" class="exhibits"></div>
+        <noscript><p>Activez JavaScript pour accéder aux collections interactives.</p></noscript>
+      </section>
+      <section id="mission" class="mission section">
+        <div class="wrap mission-grid">
+          <div>
+            <h2>Votre carnet de mémoire</h2>
+            <p>
+              Consultez les archives, puis sauvegardez leurs fragments dans votre carnet. Votre
+              progression reste sur cet appareil.
+            </p>
+            <label id="progress-label" for="progress">0 / 17 fragments</label>
+            <progress id="progress" value="0" max="17"></progress>
+            <p id="mission-message" role="status" class="small"></p>
+            <div class="actions">
+              <button class="primary" id="open-carnet">Ouvrir mon carnet</button
+              ><button class="outline" id="reset-progress">Effacer ma progression</button>
+            </div>
+          </div>
+          <div id="memory-grid" class="memory-grid" aria-hidden="true"></div>
+        </div>
+      </section>
+      <section id="quiz" class="wrap section">
+        <header class="section-head">
+          <h2 id="quiz-title" tabindex="-1">Quiz de la visite</h2>
+        </header>
+        <div id="quiz-box" class="quiz-box"></div>
+      </section>
+      <section class="wrap section future-note">
+        <h2>Votre idée pour 2046</h2>
+        <p id="pledge-help">Cette note est conservée dans votre navigateur.</p>
+        <label for="pledge" class="sr-only">Votre idée pour 2046</label>
+        <textarea id="pledge" rows="3" maxlength="500" aria-describedby="pledge-help"></textarea>
+        <div class="actions">
+          <button id="save-pledge" class="primary">Conserver mon idée</button
+          ><button id="delete-pledge" class="outline">Effacer</button
+          ><span id="pledge-status" role="status"></span>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap footer">
+      <a class="brand" href="#accueil">Mémoria</a>
+      <p>Nuit de l’Info 2026 · Musée des possibles</p>
+      <button id="photo-credits" class="text-action" type="button" aria-haspopup="dialog">
+        Crédits photos
+      </button>
+      <a
+        href="https://www.nuitdelinfo.com/materiel_communication/2026/sujets/LaNuitDeLInfo2026-Sujet-1-Musee-2026.pdf"
+        >Sujet officiel</a
+      >
+    </footer>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="dialog-inner">
+        <button id="close-modal" class="close" aria-label="Fermer la fenêtre">×</button>
+        <div id="modal-content"></div>
+      </div>
+    </dialog>
+    <dialog id="dd-dialog" aria-labelledby="dd-title">
+      <header class="dd-dialog-header">
+        <h2 id="dd-title">Data Detective</h2>
+        <button id="dd-close" class="outline" type="button">Fermer</button>
+      </header>
+      <p id="dd-status" role="status" hidden></p>
+      <div id="dd-frame-host"></div>
+    </dialog>
+    <div class="sr-only" role="status" id="announce"></div>
+    <section id="museum3d" class="museum3d" hidden aria-label="Visite virtuelle du musée">
+      <canvas
+        id="museum-view"
+        tabindex="0"
+        aria-label="Vue du musée en trois dimensions. ZQSD ou WASD pour marcher, flèches gauche et droite pour tourner, E pour lire une archive."
+      ></canvas>
+      <div class="m3-top">
+        <div>
+          <div class="m3-brand">Mémoria</div>
+          <div id="m3-location" aria-live="polite">Hall central</div>
+        </div>
+        <div class="m3-actions">
+          <button id="m3-carnet">Carnet</button><button id="m3-exit">Quitter la 3D</button>
+        </div>
+      </div>
+      <details id="m3-plan" class="m3-map" open>
+        <summary>Plan et salles</summary>
+        <div class="m3-map-content">
+          <canvas id="m3-map" width="240" height="300" aria-label="Plan du musée"></canvas
+          ><label for="m3-jump">Accès direct</label
+          ><select id="m3-jump">
+            <option value="hall">Hall central</option></select
+          ><button id="m3-verify" type="button" aria-haspopup="dialog">Vérifier les archives</button>
+        </div>
+      </details>
+      <div class="m3-cross" aria-hidden="true">+</div>
+      <div class="m3-caption">
+        <div id="m3-hint" role="status">Approchez-vous d’une archive.</div>
+        <button id="m3-read" disabled>Lire l’archive <kbd>E</kbd></button>
+      </div>
+      <div class="m3-bottom">
+        <div class="m3-help">
+          <kbd>ZQSD</kbd> ou <kbd>WASD</kbd> marcher · <kbd>←</kbd> <kbd>→</kbd> tourner
+        </div>
+        <button id="m3-lock">Capturer la souris</button>
+        <div class="m3-pad" aria-label="Commandes tactiles">
+          <button data-move="left" aria-label="Tourner à gauche">↶</button
+          ><button data-move="forward" aria-label="Avancer">↑</button
+          ><button data-move="right" aria-label="Tourner à droite">↷</button
+          ><button data-move="strafeLeft" aria-label="Déplacement gauche">←</button
+          ><button data-move="back" aria-label="Reculer">↓</button
+          ><button data-move="strafeRight" aria-label="Déplacement droite">→</button>
+        </div>
+      </div>
+      <div id="m3-intro" class="m3-intro">
+        <div>
+          <h2>La rotonde des archives</h2>
+          <p>
+            Les fragments rapportés de 2046 sont dispersés dans les salles. Lisez une archive et
+            préservez-la dans votre carnet.
+          </p>
+          <p class="small m3-keyboard">
+            Au clavier, utilisez ZQSD ou WASD pour marcher et les flèches pour tourner.
+          </p>
+          <p class="small m3-touch">Utilisez les flèches à l’écran pour vous déplacer.</p>
+          <div class="actions">
+            <button id="m3-start" class="primary">Commencer l’exploration</button>
+            <button id="m3-cancel">Revenir au site</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

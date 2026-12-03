@@ -1,0 +1,237 @@
+.museum3d {
+  --m3-paper: var(--paper);
+  --m3-ink: var(--ink);
+  --m3-line: var(--line);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  color: var(--m3-ink);
+  background: #211e1a;
+}
+
+body.m3-open {
+  overflow: hidden;
+}
+
+.museum3d #museum-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.museum3d #museum-view:focus-visible {
+  outline: 2px solid #fffaf1;
+  outline-offset: -2px;
+}
+
+.museum3d :is(button, select):not(.primary) {
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--m3-line);
+  border-radius: 0;
+  background: var(--m3-paper);
+  color: var(--m3-ink);
+  font-size: 0.875rem;
+  font-weight: 630;
+}
+
+.museum3d button:not(.primary):hover:not(:disabled) {
+  background: #e7dcc9;
+}
+
+.m3-top,
+.m3-bottom {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px clamp(10px, 2vw, 24px);
+  pointer-events: none;
+}
+
+.m3-top {
+  inset-block-start: 0;
+}
+
+.m3-top button,
+.m3-bottom button {
+  pointer-events: auto;
+}
+
+.m3-top > div:first-child {
+  min-width: 0;
+  padding: 7px 12px;
+  background: var(--m3-paper);
+}
+
+.m3-brand {
+  font: 1.45rem/1.1 var(--serif);
+}
+
+#m3-location {
+  margin-top: 3px;
+  font-size: 0.77rem;
+}
+
+.m3-actions {
+  display: flex;
+  gap: 5px;
+  flex: none;
+}
+
+.m3-map {
+  position: absolute;
+  inset: 78px clamp(10px, 2vw, 24px) auto auto;
+  width: min(174px, calc(100vw - 20px));
+  max-height: calc(100dvh - 100px);
+  overflow: auto;
+  border: 1px solid var(--m3-line);
+  background: var(--m3-paper);
+  font-size: 0.82rem;
+}
+
+.m3-map:not([open]) {
+  width: auto;
+}
+
+.m3-map summary {
+  min-height: 44px;
+  padding: 11px 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.m3-map summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.m3-map-content {
+  display: grid;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+
+.m3-map canvas {
+  width: 100%;
+  height: auto;
+  background: #29231f;
+}
+
+.m3-cross {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  color: #fffaf1;
+  font:
+    1.1rem/1 system-ui,
+    sans-serif;
+  text-shadow: 0 1px 4px #221b15;
+  pointer-events: none;
+}
+
+.m3-caption {
+  position: absolute;
+  inset: auto auto 25px 50%;
+  display: flex;
+  align-items: center;
+  max-width: min(calc(100vw - 28px), 540px);
+  width: max-content;
+  transform: translateX(-50%);
+  background: var(--m3-paper);
+  font-size: 0.88rem;
+}
+
+#m3-hint {
+  padding: 7px 12px;
+}
+
+#m3-read:disabled {
+  display: none;
+}
+
+.m3-caption kbd {
+  margin-left: 4px;
+}
+
+.m3-bottom {
+  inset-block-end: 0;
+  align-items: end;
+}
+
+.m3-help {
+  padding: 5px 8px;
+  background: var(--m3-paper);
+  font-size: 0.75rem;
+}
+
+.m3-pad,
+.m3-touch {
+  display: none;
+}
+
+.m3-intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #1c1712ad;
+}
+
+.m3-intro > div {
+  max-width: 490px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border-top: 4px solid var(--accent);
+  padding: clamp(18px, 4vw, 34px);
+  background: var(--m3-paper);
+}
+
+.m3-intro p,
+.m3-intro .actions {
+  margin-top: 14px;
+}
+
+@media (max-width: 1000px) {
+  .m3-caption {
+    bottom: 76px;
+  }
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  .m3-help,
+  #m3-lock,
+  .m3-keyboard,
+  .m3-caption kbd {
+    display: none;
+  }
+
+  .m3-map {
+    inset-block-start: 69px;
+  }
+
+  .m3-touch {
+    display: block;
+  }
+
+  .m3-caption {
+    bottom: 119px;
+  }
+
+  .m3-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .museum3d .m3-pad button {
+    touch-action: none;
+    padding: 0;
+    font-size: 1.1rem;
+  }
+}
