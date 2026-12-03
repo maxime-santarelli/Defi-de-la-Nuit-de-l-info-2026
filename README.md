@@ -10,7 +10,7 @@ Photo de l’accueil par David Monniaux. [Source](https://commons.wikimedia.org/
 
 ## Visiter le musée
 
-[Ouvrir MÉMORIA en ligne](https://mastr00.github.io/nuit-info-2026-pages/)
+[Ouvrir MÉMORIA en ligne](https://maxime-santarelli.github.io/Defi-de-la-Nuit-de-l-info-2026/)
 
 ### Lancer la version locale
 
@@ -36,7 +36,7 @@ Photos des archives par Abby Hall (U.S. EPA) et NOAA/NDBC, dans le domaine publi
 
 ## Data Detective
 
-Depuis **Archives**, le bouton **Vérifier le compteur** ouvre le contrôle du résultat affiché. Le module fonctionne dans la visite publiée. Le parcours du jury, les captures et la version autonome sont documentés dans le [dépôt Data Detective](https://github.com/maxime-santarelli/Data-Detective-from-BGH-Experts-Conseils).
+Depuis **Archives**, **Vérifier le compteur** envoie les lignes filtrées au serveur Data Detective. Les décisions et leurs motifs sont consultables dans le journal signé. Le parcours du jury et la version autonome sont documentés dans le [dépôt Data Detective](https://github.com/maxime-santarelli/Data-Detective-from-BGH-Experts-Conseils).
 
 ## Tests
 

@@ -40,6 +40,8 @@ DETECTIVE_FILES = {
     '/detective/style.css': 'style.css',
     '/detective/engine.js': 'engine.js',
     '/detective/browser-api.js': 'browser-api.js',
+    '/detective/workflow.js': 'workflow.js',
+    '/detective/remote-api.js': 'remote-api.js',
     '/detective/ui.js': 'ui.js',
 }
 STATIC_TYPES = {

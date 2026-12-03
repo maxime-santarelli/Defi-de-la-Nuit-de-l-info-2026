@@ -3,7 +3,7 @@
 Défi de BGH Experts & Conseils pour la Nuit de l’Info 2026. Data Detective explique le compteur d’archives de [MÉMORIA](https://github.com/maxime-santarelli/Defi-de-la-Nuit-de-l-info-2026), simule une incohérence et conserve le choix motivé du visiteur.
 
 - [Ouvrir Data Detective seul](https://mastr00.github.io/nuit-info-2026-pages/data-detective/)
-- [Ouvrir les archives de MÉMORIA](https://mastr00.github.io/nuit-info-2026-pages/#chronologie)
+- [Ouvrir les archives de MÉMORIA](https://maxime-santarelli.github.io/Defi-de-la-Nuit-de-l-info-2026/memoria/#chronologie)
 
 ## Rejouer le cas depuis le musée
 
@@ -31,7 +31,11 @@ Défi de BGH Experts & Conseils pour la Nuit de l’Info 2026. Data Detective ex
 
 Les cinq champs contrôlés sont l’identifiant, le titre, l’année, la salle et le type. Le compteur compte les lignes retenues par les filtres. Un doublon exact répète les cinq champs. Un identifiant partagé par des lignes différentes exige une vérification de la source.
 
-Sur GitHub Pages, le moteur tourne en JavaScript dans le navigateur et son journal est conservé dans le stockage de ce navigateur. En local, le serveur Python conserve les décisions dans un journal SQLite signé, isolé par session. Les simulations s’effectuent sur une copie du résultat.
+Dans le musée en ligne, l’API Data Detective calcule et vérifie le résultat côté serveur. Les choix motivés sont enregistrés dans PostgreSQL et l’API contrôle la signature de chaque entrée du journal. Le navigateur conserve un identifiant de session pour retrouver le journal.
+
+La démo autonome sur GitHub Pages utilise le même moteur de règles dans le navigateur, avec un journal local. Le serveur Python reste disponible pour une exécution locale avec un journal SQLite signé. Dans tous les cas, les simulations s’effectuent sur une copie du résultat.
+
+Le dossier `data-detective/hosted/` contient le code de l’API Supabase et le schéma isolé du journal.
 
 Lancer le serveur local depuis la racine du dépôt avec Python 3.9 ou une version ultérieure.
 

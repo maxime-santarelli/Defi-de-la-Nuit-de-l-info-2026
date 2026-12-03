@@ -161,5 +161,5 @@
 
   const engine = { validateRows, report, simulate };
   if (typeof module !== 'undefined') module.exports = engine;
-  else window.MemoriaDetectiveEngine = engine;
+  else globalThis.MemoriaDetectiveEngine = engine;
 })();

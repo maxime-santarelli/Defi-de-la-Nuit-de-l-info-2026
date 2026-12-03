@@ -6,7 +6,7 @@ from shutil import copy2, copytree
 
 DETECTIVE = Path(__file__).resolve().parent
 ROOT = DETECTIVE.parent
-DETECTIVE_FILES = ('style.css', 'engine.js', 'browser-api.js', 'ui.js')
+DETECTIVE_FILES = ('style.css', 'engine.js', 'workflow.js', 'browser-api.js', 'remote-api.js', 'ui.js')
 MUSEUM_FOLDERS = ('assets', 'css', 'js')
 DEFAULT_MUSEUM = 'https://mastr00.github.io/nuit-info-2026-pages/'
 
