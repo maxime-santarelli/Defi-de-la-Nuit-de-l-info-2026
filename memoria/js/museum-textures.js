@@ -1,5 +1,70 @@
 'use strict';
 (() => {
+  function paintOculus(context, width, height, image) {
+    const center = width / 2;
+    context.save();
+    context.beginPath();
+    context.arc(center, center, center - 4, 0, Math.PI * 2);
+    context.clip();
+    const sky = context.createRadialGradient(center, 120, 25, center, center, 340);
+    sky.addColorStop(0, '#d7e9e5');
+    sky.addColorStop(1, '#7199a1');
+    context.fillStyle = sky;
+    context.fillRect(0, 0, width, height);
+
+    if (image) {
+      context.save();
+      context.translate(width * 0.55, height * 0.8);
+      context.rotate(0.13);
+      context.filter = 'grayscale(72%) sepia(14%) saturate(78%) brightness(78%)';
+      context.drawImage(image, -181, -268, 362, 429);
+      context.restore();
+      paintGlassStreaks(context);
+    }
+    const reflection = context.createLinearGradient(0, 0, width, height);
+    reflection.addColorStop(0, '#c2faff42');
+    reflection.addColorStop(0.44, '#ddf7ff06');
+    reflection.addColorStop(0.52, '#edf9fc70');
+    reflection.addColorStop(0.59, '#dcefff09');
+    reflection.addColorStop(1, '#162c4673');
+    context.fillStyle = reflection;
+    context.fillRect(0, 0, width, height);
+    context.restore();
+  }
+
+  function paintGlassStreaks(context) {
+    context.fillStyle = '#601925d1';
+    for (const [x, y, length, lean] of [
+      [232, 223, 76, -9],
+      [246, 232, 42, 3],
+      [280, 274, 100, -8],
+      [298, 271, 57, 14],
+      [309, 279, 29, 11],
+      [176, 380, 92, -15],
+      [192, 387, 46, -9],
+      [424, 317, 63, 24],
+    ]) {
+      context.beginPath();
+      context.moveTo(x - 9, y);
+      context.quadraticCurveTo(x + 13, y - 14, x + 7, y + 13);
+      context.quadraticCurveTo(x + lean, y + length * 0.6, x + lean, y + length);
+      context.quadraticCurveTo(x + lean - 7, y + length * 0.52, x - 9, y);
+      context.fill();
+    }
+    context.fillStyle = '#841f31c4';
+    for (const [x, y, radius] of [
+      [213, 227, 6],
+      [258, 297, 3],
+      [299, 328, 5],
+      [165, 360, 4],
+      [453, 358, 7],
+    ]) {
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+
   function createPainters(makeTexture) {
     function lineText(ctx, text, x, y, max, lineHeight, maxLines = 3) {
       let line = '',
@@ -115,7 +180,8 @@
         asset,
       );
     }
-    return { signTexture, arcadeTexture, exhibitTexture, muralTexture };
+    const oculusTexture = () => makeTexture(512, 512, paintOculus, 'tux-oculus');
+    return { signTexture, arcadeTexture, exhibitTexture, muralTexture, oculusTexture };
   }
 
   function loadIllustrations({ rooms }, exhibits) {
@@ -128,6 +194,7 @@
       'rotunda-celestial',
       'rotunda-botanical',
       'surface-atlas',
+      'tux-oculus',
       ...exhibits.map((e) => 'event:' + e.id),
     ];
     for (const name of paths) {

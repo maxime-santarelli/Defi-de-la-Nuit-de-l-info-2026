@@ -20,7 +20,7 @@
     side: i % 2 ? 1 : -1,
     z: 13 + Math.floor(i / 2) * 14,
   }));
-  const finishes = { floor: 1, stone: 2, brass: 3, light: 4, stars: 5 };
+  const finishes = { floor: 1, stone: 2, brass: 3, light: 4, stars: 5, oculus: 9 };
   const brass = '#ad8c59',
     darkMetal = '#635440',
     limestone = '#867d66';
@@ -163,7 +163,7 @@
     buildSculpture();
   }
 
-  function buildDome({ face, band }) {
+  function buildDome({ face, band, quad, oculusTexture }) {
     const { z, radius } = atrium;
     function segment(points, color, finish) {
       const visible = [];
@@ -211,6 +211,17 @@
       capY = domeBase + 3.53 * Math.sin(1.31);
     band(capR - 0.13, capR + 0.033, capY - 0.025, '#d6b77c', finishes.brass);
     band(0, capR - 0.13, capY + 0.01, '#abcbd4', finishes.light);
+    const pane = capR - 0.113;
+    const glass = capY + 0.001;
+    quad(
+      [-pane, glass, z - pane],
+      [pane, glass, z - pane],
+      [pane, glass, z + pane],
+      [-pane, glass, z + pane],
+      '#ffffff',
+      oculusTexture(),
+      finishes.oculus,
+    );
     for (let i = 0; i < 36; i += 3) {
       const a = (i * tau) / 36,
         b = a + 0.031;

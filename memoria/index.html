@@ -52,11 +52,12 @@
           <h1>Le futur s’efface.</h1>
           <p class="lede">
             De retour de 2046, vous rapportez dix-sept fragments. Les uns racontent des découvertes
-            réelles, les autres des futurs possibles. À vous de les consigner dans votre carnet.
+            réelles, les autres des futurs possibles. Chaque archive que vous ouvrez ajoute une page
+            à votre journal.
           </p>
           <div class="actions hero-actions">
             <button class="primary" id="start-mission" type="button" aria-haspopup="dialog">
-              Préserver le premier souvenir
+              Retrouver le premier souvenir
             </button>
             <button class="outline" type="button" data-enter-3d>Entrer dans le musée 3D</button>
           </div>
@@ -124,16 +125,16 @@
       <section id="mission" class="mission section">
         <div class="wrap mission-grid">
           <div>
-            <h2>Votre carnet de mémoire</h2>
+            <h2>Votre journal de mémoire</h2>
             <p>
-              Consultez les archives, puis sauvegardez leurs fragments dans votre carnet. Votre
-              progression reste sur cet appareil.
+              Ouvrez une archive pour débloquer sa page dans le journal. Votre progression reste sur
+              cet appareil.
             </p>
-            <label id="progress-label" for="progress">0 / 17 fragments</label>
+            <label id="progress-label" for="progress">0 / 17 pages</label>
             <progress id="progress" value="0" max="17"></progress>
             <p id="mission-message" role="status" class="small"></p>
             <div class="actions">
-              <button class="primary" id="open-carnet">Ouvrir mon carnet</button
+              <button class="primary" id="open-carnet">Ouvrir mon journal</button
               ><button class="outline" id="reset-progress">Effacer ma progression</button>
             </div>
           </div>
@@ -185,7 +186,7 @@
     </dialog>
     <dialog id="arcade-dialog" aria-labelledby="arcade-title">
       <header class="arcade-header">
-        <h2 id="arcade-title">Pingu au relais polaire</h2>
+        <h2 id="arcade-title">Tux au relais polaire</h2>
         <a
           id="arcade-link"
           href="https://maxime-santarelli.github.io/Video-game-for-Kernel-Panic-Systems/"
@@ -197,7 +198,7 @@
       </header>
       <iframe
         id="arcade-frame"
-        title="Pingu — Relais polaire"
+        title="Tux — Relais polaire"
         sandbox="allow-scripts allow-same-origin allow-forms"
         referrerpolicy="no-referrer"
       ></iframe>
@@ -215,7 +216,7 @@
           <div id="m3-location" aria-live="polite">Hall central</div>
         </div>
         <div class="m3-actions">
-          <button id="m3-carnet">Carnet</button><button id="m3-exit">Quitter la 3D</button>
+          <button id="m3-carnet">Journal</button><button id="m3-exit">Quitter la 3D</button>
         </div>
       </div>
       <details id="m3-plan" class="m3-map" open>
@@ -256,7 +257,7 @@
           <h2>La rotonde des archives</h2>
           <p>
             Les fragments rapportés de 2046 sont dispersés dans les salles. Lisez une archive et
-            préservez-la dans votre carnet.
+            retrouvez sa page dans votre journal.
           </p>
           <p class="small m3-keyboard">
             Au clavier, utilisez ZQSD ou WASD pour marcher et les flèches pour tourner.

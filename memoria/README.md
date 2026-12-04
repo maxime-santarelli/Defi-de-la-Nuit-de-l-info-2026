@@ -16,9 +16,9 @@ Sous Linux ou macOS, utiliser `python3 -m http.server 8000`. Ouvrir [le musée e
 
 ## Démonstration au jury (2 minutes)
 
-1. Depuis l’accueil, ouvrir le premier souvenir, le préserver et retrouver le fragment dans le carnet.
+1. Depuis l’accueil, ouvrir le premier souvenir et retrouver sa page dans le journal.
 2. Choisir la salle « Les intelligences » ; montrer AlphaFold et la passerelle des langues, en distinguant fait et fiction.
-3. Ouvrir une archive, présenter sa source ou sa mention de fiction, conserver son fragment, montrer le carnet.
+3. Ouvrir une archive, présenter sa source ou sa mention de fiction, montrer sa nouvelle page dans le journal.
 4. Utiliser la chronologie et les filtres pour ne voir que les faits documentés.
 5. Lancer le quiz, puis montrer les préférences d’accessibilité et l’idée pour 2046.
 
@@ -28,7 +28,7 @@ Sous Linux ou macOS, utiliser `python3 -m http.server 8000`. Ouvrir [le musée e
 | --- | --- |
 | Salles, archives et questions | [data.js](js/data.js) |
 | Recherche, progression, score et validation du stockage | [core.js](js/core.js) |
-| Site classique, carnet, quiz et préférences | [app.js](js/app.js), [style.css](css/style.css) |
+| Site classique, journal, quiz et préférences | [app.js](js/app.js), [style.css](css/style.css) |
 | Accès à la 3D, dialogues et retour au site | [museum3d.js](js/museum3d.js) |
 | Clavier, glisser de souris et commandes tactiles | [museum-controls.js](js/museum-controls.js) |
 | Caméra, collisions, accès directs et cibles | [museum-navigation.js](js/museum-navigation.js) |
@@ -48,13 +48,13 @@ node --test tests/core.test.js
 
 ## Commandes de visite
 
-Depuis l’accueil, cliquer sur **Entrer dans le musée 3D**, puis **Commencer l’exploration**. Les archives utilisent le même catalogue, les mêmes dialogues et le même carnet que le site classique.
+Depuis l’accueil, cliquer sur **Entrer dans le musée 3D**, puis **Commencer l’exploration**. Les archives utilisent le même catalogue, les mêmes dialogues et le même journal que le site classique.
 
 - **ZQSD** ou **WASD** pour marcher. Les flèches horizontales tournent la caméra. Les flèches verticales avancent et reculent.
 - Glisser sur la vue pour regarder autour de soi ou activer **Capturer la souris**. Appuyer sur **E** devant une archive pour la lire.
 - Sur téléphone, glisser sur la vue et utiliser les commandes affichées. Le plan permet d’accéder directement aux salles.
 - **Échap** libère la souris capturée, puis ferme la visite. Le bouton **Quitter la 3D** reste accessible.
-- Devant la borne, **E** ou **Jouer** ouvre Pingu et suspend la visite. **Quitter le jeu** vous ramène à la borne.
+- Devant la borne, **E** ou **Jouer** ouvre Relais polaire avec Tux et suspend la visite. **Quitter le jeu** vous ramène à la borne.
 
 ## Données et stockage
 

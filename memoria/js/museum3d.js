@@ -54,7 +54,7 @@
     let hint = 'Choisissez une salle sur le plan ou avancez sous la voûte.';
     if (room) hint = 'Regardez une archive pour la lire.';
     else if (atArcade) hint = 'Tournez-vous vers la borne pour jouer.';
-    if (playing) hint = 'Pingu · Relais polaire';
+    if (playing) hint = 'Tux · Relais polaire';
     else if (target) hint = `${target.e.year} · ${target.e.title}`;
     $('m3-read').disabled = !target;
     $('m3-action').textContent = playing ? 'Jouer' : 'Lire l’archive';

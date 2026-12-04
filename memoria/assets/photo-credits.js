@@ -1,4 +1,11 @@
 window.MemoriaPhotoCredits = {
+  "tux-oculus": {
+    "label": "Tux, mascotte de Linux (adaptation)",
+    "author": "Larry Ewing et The GIMP",
+    "source": "https://commons.wikimedia.org/wiki/File:Tux.png",
+    "license": "Réutilisation et modification avec attribution",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Tux.png#Licensing"
+  },
   "event:ips": {
     "label": "Colonies de cellules pluripotentes induites (micrographie, 2017)",
     "author": "Luiza Cunha Junqueira Reis, Virgínia Picanço-Castro, Bárbara Cristina Martins Fernandes Paes, Olívia Ambrozini Pereira, Isabela Gerdes Gyuricza, Fabiano Tófoli de Araújo, Mariana Morato-Marques, Lílian Figueiredo Moreira, Everton de Brito Oliveira Costa, Tálita Pollyanna Moreira dos Santos, Dimas Tadeu Covas, Lygia da Veiga Pereira Carramaschi, Elisa Maria de Sousa Russo",
