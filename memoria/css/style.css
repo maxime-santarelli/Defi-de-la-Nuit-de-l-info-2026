@@ -116,17 +116,26 @@ button:disabled {
 }
 
 .top nav a,
+.top nav .nav-action,
 .footer a:not(.brand) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
 
-.top nav a {
+.top nav a,
+.top nav .nav-action {
   text-decoration: none;
 }
 
-.top nav a:hover {
+.top nav .nav-action {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.top nav a:hover,
+.top nav .nav-action:hover {
   text-decoration: underline;
 }
 
@@ -725,6 +734,7 @@ dialog::backdrop {
   .top nav {
     grid-column: 1 / -1;
     grid-row: 2;
+    column-gap: 13px;
   }
 
   .hero,

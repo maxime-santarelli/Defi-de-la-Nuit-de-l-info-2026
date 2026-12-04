@@ -22,7 +22,7 @@ python data-detective/server.py
 
 Le serveur utilise la bibliothèque standard de Python. Pour une visite hors ligne, ouvrir directement `memoria/index.html`. Data Detective utilise le serveur local.
 
-Pour reconstruire la version GitHub Pages dans un dossier vide, lancer `python data-detective/build_pages.py museum ../memoria-pages`. Le site statique se publie depuis la racine de la branche `gh-pages`.
+Le site officiel est publié par GitHub Pages depuis la racine de `main`. Pour produire un export statique autonome, lancer `python data-detective/build_pages.py museum ../memoria-pages` avec un dossier de sortie vide.
 
 ## Explorer la visite 3D
 
@@ -30,7 +30,7 @@ Depuis l’accueil, cliquer sur **Entrer dans le musée 3D**. Le plan donne acc�
 
 Chaque salle a sa sculpture holographique animée, ses projecteurs et ses photos documentaires. Le réglage **Réduire les animations** fige les sculptures.
 
-Au fond de la galerie centrale, **E** ou **Jouer** ouvre la borne d’arcade. Le plan propose aussi un accès direct à la borne. Les commandes de la visite sont suspendues pendant le jeu. **Quitter le jeu** permet de reprendre la visite devant la borne.
+L’action **Arcade** du menu et le plan de la visite donnent accès à la borne au fond de la galerie. Devant la borne, **E** ou **Jouer** ouvre Pingu. Le musée suspend ses commandes pendant la partie. **Quitter le jeu** permet de reprendre la visite devant la borne.
 
 ![Salle La planète avec un hologramme rotatif, trois projecteurs et deux archives illustrées](docs/captures/visite-3d.webp)
 
@@ -51,4 +51,18 @@ cd data-detective
 python -m unittest discover -s tests
 ```
 
-Le [guide du musée](memoria/README.md) détaille les modes de rendu et les commandes. Le [registre des crédits](memoria/assets/photo-credits.js) indique la source, l’auteur et la licence de chaque photo.
+Le [guide du musée](memoria/README.md) détaille les modes de rendu, les commandes et les points d’entrée du code. Le [registre des crédits](memoria/assets/photo-credits.js) indique la source, l’auteur et la licence de chaque photo.
+
+## Maintenance
+
+- Modifier une salle, une archive ou une question dans [le catalogue](memoria/js/data.js).
+- Modifier la forme des salles, les socles et l’emplacement de la borne dans [l’architecture 3D](memoria/js/architecture.js).
+- Modifier les collisions, les points de vue et la sélection des archives dans [la navigation 3D](memoria/js/museum-navigation.js).
+- Modifier la fenêtre de jeu et le retour à la visite dans [la borne d’arcade](memoria/js/arcade.js). Le jeu [Pingu · Relais polaire](https://github.com/maxime-santarelli/Video-game-for-Kernel-Panic-Systems) est maintenu dans son propre dépôt.
+
+Faites les changements du module dans le [dépôt Data Detective](https://github.com/maxime-santarelli/Data-Detective-from-BGH-Experts-Conseils), puis synchronisez la copie embarquée depuis le dossier du musée. Remplacez le chemin si votre clone a un autre nom.
+
+```sh
+python scripts/sync-detective.py ../data-detective
+python scripts/sync-detective.py ../data-detective --check
+```

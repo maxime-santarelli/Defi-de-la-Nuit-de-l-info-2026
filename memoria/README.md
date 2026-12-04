@@ -1,18 +1,18 @@
 # MÉMORIA — Musée des possibles
 
-Nuit de l’Info 2026 · Sujet 1 : musée des réussites de l’humanité.
+Nuit de l’Info 2026 · Musée des réussites de l’humanité
 
 ## Démarrage
 
 Pour la visite avec Data Detective, suivre le [guide de démarrage du projet](../README.md).
 
-Ouvrir `index.html` dans un navigateur moderne, ou (recommandé) servir le dossier avec Python :
+Ouvrir `index.html` dans un navigateur moderne ou, depuis ce dossier, le servir avec Python.
 
 ```powershell
 py -m http.server 8000
 ```
 
-Sur Linux/macOS : `python3 -m http.server 8000`. Ouvrir http://localhost:8000. Aucun npm, compte, serveur applicatif ou API requis. Les liens vers les sources historiques nécessitent Internet ; le musée lui-même fonctionne hors ligne. Le stockage local peut être limité en mode fichier ou privé.
+Sous Linux ou macOS, utiliser `python3 -m http.server 8000`. Ouvrir [le musée en local](http://localhost:8000/). Le catalogue et la visite 3D fonctionnent hors ligne. Les sources historiques et la borne d’arcade utilisent des liens publics. Le navigateur peut restreindre le stockage local en mode fichier ou en navigation privée.
 
 ## Démonstration au jury (2 minutes)
 
@@ -24,34 +24,43 @@ Sur Linux/macOS : `python3 -m http.server 8000`. Ouvrir http://localhost:8000. A
 
 ## Organisation
 
-- `index.html` : structure, navigation, sections et dialogue.
-- `css/style.css` : design responsive, contrastes et modes d’accessibilité.
-- `js/data.js` : six salles, dix-sept archives (dix historiques, sept fictives) et six questions.
-- `js/core.js` : recherche, filtrage, progression, score et validation du stockage, sans DOM.
-- `js/app.js` : interactions, visite guidée, carnet, quiz et préférences.
-- `tests/core.test.js` : tests unitaires avec Node.js 18+ (`node --test tests/core.test.js`).
+| Pour modifier | Fichier |
+| --- | --- |
+| Salles, archives et questions | [data.js](js/data.js) |
+| Recherche, progression, score et validation du stockage | [core.js](js/core.js) |
+| Site classique, carnet, quiz et préférences | [app.js](js/app.js), [style.css](css/style.css) |
+| Accès à la 3D, dialogues et retour au site | [museum3d.js](js/museum3d.js) |
+| Clavier, glisser de souris et commandes tactiles | [museum-controls.js](js/museum-controls.js) |
+| Caméra, collisions, accès directs et cibles | [museum-navigation.js](js/museum-navigation.js) |
+| Plan en direct | [museum-map.js](js/museum-map.js) |
+| Forme des pièces et placement des expositions | [architecture.js](js/architecture.js) |
+| Géométrie, socles et projections | [museum-scene.js](js/museum-scene.js) |
+| Photos, peintures des cartels et textures | [museum-textures.js](js/museum-textures.js) |
+| Rendu WebGL et matériaux | [museum-renderer.js](js/museum-renderer.js), [museum-shaders.js](js/museum-shaders.js) |
+| Rendu de secours Canvas 2D | [museum-canvas.js](js/museum-canvas.js) |
+| Fenêtre du jeu et restitution du contrôle à la visite | [arcade.js](js/arcade.js) |
 
-## Intégration dans votre projet
+Depuis ce dossier, lancer les tests du catalogue et de la progression avec Node.js 18 ou une version ultérieure.
 
-Copier le dossier sous `/musee/` dans votre hébergement statique. Les chemins relatifs fonctionnent aussi en sous-dossier. Ajouter un lien vers `/musee/index.html` dans votre navigation. Pour intégrer les modules de la compétition, ajouter des liens ou sections dans `index.html`, ou étendre le catalogue dans `js/data.js` en respectant les identifiants uniques. Les fonctions de `MemoriaCore` sont indépendantes de l’interface et peuvent être réutilisées. Le catalogue est statique et de confiance ; si vous le remplacez par une API ou un formulaire externe, rendez les contenus avec `textContent` ou une bibliothèque de nettoyage HTML appropriée avant de les afficher.
+```sh
+node --test tests/core.test.js
+```
 
-## Contenu et confidentialité
+## Commandes de visite
 
-Toutes les archives historiques comportent une source institutionnelle. Toutes les dates futures sont des scénarios éditoriaux inventés, non des prévisions. Les illustrations du musée évoquent les thèmes des salles. Les sources historiques sont indiquées dans les fiches. Aucune télémétrie, aucune requête API, aucune donnée personnelle demandée. La progression, les préférences et la note personnelle sont stockées dans le navigateur ; elles ne sont pas synchronisées entre appareils. Le quiz est réinitialisé au rechargement. Des mécanismes d’accessibilité sont présents mais ne constituent pas une certification RGAA/WCAG.
+Depuis l’accueil, cliquer sur **Entrer dans le musée 3D**, puis **Commencer l’exploration**. Les archives utilisent le même catalogue, les mêmes dialogues et le même carnet que le site classique.
 
-Sujet officiel : https://www.nuitdelinfo.com/materiel_communication/2026/sujets/LaNuitDeLInfo2026-Sujet-1-Musee-2026.pdf
+- **ZQSD** ou **WASD** pour marcher. Les flèches horizontales tournent la caméra. Les flèches verticales avancent et reculent.
+- Glisser sur la vue pour regarder autour de soi ou activer **Capturer la souris**. Appuyer sur **E** devant une archive pour la lire.
+- Sur téléphone, glisser sur la vue et utiliser les commandes affichées. Le plan permet d’accéder directement aux salles.
+- **Échap** libère la souris capturée, puis ferme la visite. Le bouton **Quitter la 3D** reste accessible.
+- Devant la borne, **E** ou **Jouer** ouvre Pingu et suspend la visite. **Quitter le jeu** vous ramène à la borne.
 
-## V3 — Visite immersive 3D
+## Données et stockage
 
-Depuis l’accueil, cliquer sur « Entrer dans le musée 3D », puis « Commencer l’exploration ». Le moteur construit une galerie tridimensionnelle avec six salles accessibles depuis un hall central. Les 17 archives utilisent le même catalogue et les mêmes dialogues que la version classique. La période 2006–2046 et la distinction fait/fiction sont conservées.
+Les fiches distinguent les sources historiques et les projections pour le futur. La progression, les préférences et la note personnelle sont stockées dans le navigateur. Les vérifications Data Detective utilisent le journal décrit dans [le dépôt du défi](https://github.com/maxime-santarelli/Data-Detective-from-BGH-Experts-Conseils).
 
-- ZQSD / WASD : marcher ; flèches gauche/droite : tourner ; flèches haut/bas : avancer/reculer.
-- Glisser la vue ou activer « Capturer la souris » pour orienter la caméra ; E ou le bouton « Lire l’archive » à proximité d’un panneau.
-- Plan en temps réel et menu d’accès direct aux salles ; commandes tactiles ; carnet partagé avec le site classique.
-- Échap libère la souris capturée, puis permet de quitter la visite ; le bouton « Quitter la 3D » reste disponible.
-- La borne d’arcade se trouve au fond de la galerie centrale. Choisissez « Borne d’arcade » dans le plan ou approchez-vous, puis appuyez sur E ou sur « Jouer ». Le jeu s’ouvre dans le musée et suspend les déplacements. Utilisez « Quitter le jeu » pour revenir à la borne.
-
-`js/museum3d.js` contient la géométrie, le moteur WebGL natif, le rendu logiciel Canvas 2D à projection perspective de secours, les déplacements, les collisions et la connexion à `window.MemoriaUI`. `css/museum3d.css` gère les contrôles superposés. Aucune dépendance externe. Le mode classique reste disponible pour les lecteurs d’écran ou les personnes préférant éviter la navigation immersive.
+[Lire le sujet national de la Nuit de l’Info 2026](https://www.nuitdelinfo.com/materiel_communication/2026/sujets/LaNuitDeLInfo2026-Sujet-1-Musee-2026.pdf)
 
 ## Grande Galerie
 

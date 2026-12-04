@@ -4,16 +4,17 @@ import argparse
 from pathlib import Path
 from shutil import copy2, copytree
 
+from public_files import DETECTIVE_STATIC_FILES
+
 DETECTIVE = Path(__file__).resolve().parent
 ROOT = DETECTIVE.parent
-DETECTIVE_FILES = ('style.css', 'engine.js', 'workflow.js', 'browser-api.js', 'remote-api.js', 'ui.js')
 MUSEUM_FOLDERS = ('assets', 'css', 'js')
 DEFAULT_MUSEUM = 'https://mastr00.github.io/nuit-info-2026-pages/'
 
 
 def build_detective(output, museum_url):
     output.mkdir(parents=True, exist_ok=True)
-    for filename in DETECTIVE_FILES:
+    for filename in DETECTIVE_STATIC_FILES:
         copy2(DETECTIVE / 'static' / filename, output / filename)
     copy2(DETECTIVE / 'demo.json', output / 'demo.json')
     index = (DETECTIVE / 'static' / 'index.html').read_text(encoding='utf-8')

@@ -16,6 +16,7 @@ from detection import report
 from calculation import calculate
 from corrections import apply
 from audit import Audit
+from public_files import DETECTIVE_STATIC_FILES
 BASE = Path(__file__).resolve().parent
 MUSEUM = BASE.parent / 'memoria'
 DEMO = json.loads((BASE / 'demo.json').read_text(encoding='utf-8'))
@@ -29,20 +30,24 @@ MUSEUM_FILES = {
     '/js/data.js': 'js/data.js',
     '/js/core.js': 'js/core.js',
     '/js/app.js': 'js/app.js',
+    '/js/arcade.js': 'js/arcade.js',
     '/js/detective.js': 'js/detective.js',
     '/js/architecture.js': 'js/architecture.js',
+    '/js/museum-navigation.js': 'js/museum-navigation.js',
+    '/js/museum-shaders.js': 'js/museum-shaders.js',
+    '/js/museum-textures.js': 'js/museum-textures.js',
+    '/js/museum-scene.js': 'js/museum-scene.js',
+    '/js/museum-canvas.js': 'js/museum-canvas.js',
+    '/js/museum-renderer.js': 'js/museum-renderer.js',
+    '/js/museum-map.js': 'js/museum-map.js',
+    '/js/museum-controls.js': 'js/museum-controls.js',
     '/js/museum3d.js': 'js/museum3d.js',
 }
 MUSEUM_ASSET = re.compile(r'/assets/(?:[a-z][a-z0-9-]*\.(?:webp|js|glb)|events/[a-z][a-z0-9-]*\.webp)')
 DETECTIVE_FILES = {
     '/detective/': 'index.html',
     '/detective/index.html': 'index.html',
-    '/detective/style.css': 'style.css',
-    '/detective/engine.js': 'engine.js',
-    '/detective/browser-api.js': 'browser-api.js',
-    '/detective/workflow.js': 'workflow.js',
-    '/detective/remote-api.js': 'remote-api.js',
-    '/detective/ui.js': 'ui.js',
+    **{f'/detective/{filename}': filename for filename in DETECTIVE_STATIC_FILES},
 }
 STATIC_TYPES = {
     '.html': 'text/html; charset=utf-8',

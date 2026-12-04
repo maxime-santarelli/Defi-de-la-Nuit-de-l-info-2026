@@ -37,6 +37,14 @@ La démo autonome sur GitHub Pages utilise le même moteur de règles dans le na
 
 Le dossier `data-detective/hosted/` contient le code de l’API Supabase et le schéma isolé du journal.
 
+## Organisation du code
+
+- `static/engine.js` applique les règles de contrôle. `static/workflow.js` calcule les transitions de l’instantané et les décisions. Le navigateur et l’API hébergée les partagent.
+- `static/ui.js` organise les opérations et les appels au serveur. `static/report-view.js` présente le calcul et les anomalies. `static/journal-view.js` affiche le journal et ses filtres.
+- `public_files.py` donne la liste des fichiers d’interface servis en local et empaquetés pour GitHub Pages.
+
+Ce dépôt est la source du module. Le dépôt MÉMORIA contient une copie embarquée. Après une modification, utilisez `scripts/sync-detective.py` depuis le clone du musée.
+
 Lancer le serveur local depuis la racine du dépôt avec Python 3.9 ou une version ultérieure.
 
 ```sh
