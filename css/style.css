@@ -675,8 +675,59 @@ dialog::backdrop {
   accent-color: var(--accent);
 }
 
-#save-feedback:empty {
-  display: none;
+.dialog-inner .journal-progress {
+  color: var(--muted);
+}
+
+.journal-index {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.journal-index select {
+  width: 100%;
+}
+
+.journal-page,
+.journal-empty {
+  border: 1px solid var(--line);
+  border-left: 4px double var(--accent);
+  padding: clamp(14px, 4vw, 26px);
+  background: var(--paper);
+}
+
+.journal-page-meta,
+.journal-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.journal-page-meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.dialog-inner .journal-page h3 {
+  margin: 8px 0 16px;
+  font-family: Georgia, serif;
+  font-size: clamp(1.45rem, 3.8vw, 2rem);
+}
+
+.dialog-inner .journal-page .room-image {
+  aspect-ratio: 2.8;
+}
+
+.journal-pagination {
+  margin-top: 16px;
+}
+
+.journal-pagination button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .sr-only,

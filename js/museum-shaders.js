@@ -95,6 +95,12 @@
       void main(){
         vec3 base = texture2D(image, vUV).rgb * color * meshTint;
         vec3 p = worldPos;
+        if(finish > 8.5){
+          vec4 pane = texture2D(image, vUV);
+          if(pane.a < .5) discard;
+          gl_FragColor = vec4(pane.rgb, 1.0);
+          return;
+        }
         if(finish > 7.5){
           float core = smoothstep(.0,.44,1.0-abs(2.0*vUV.x-1.0));
           gl_FragColor = vec4(color, .145 * core * (1.0-vUV.y*.83));

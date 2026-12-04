@@ -148,7 +148,7 @@
         <div class="metadata"><time datetime="${exhibit.year}">${exhibit.year}</time>${archiveTag(exhibit)}</div>
         <h3><button class="archive-title" type="button" data-exhibit="${exhibit.id}">${exhibit.title}</button></h3>
         <p>${exhibit.summary}</p>
-        ${saved ? '<span class="saved-label">Dans votre carnet</span>' : ''}
+        ${saved ? '<span class="saved-label">Dans votre journal</span>' : ''}
       </div>
     </article>`;
   }
@@ -209,14 +209,14 @@
 
   function updateProgress() {
     const count = state.saved.length;
-    $('start-mission').textContent = count ? 'Ouvrir mon carnet' : 'Préserver le premier souvenir';
+    $('start-mission').textContent = count ? 'Ouvrir mon journal' : 'Retrouver le premier souvenir';
     $('progress').value = count;
     $('progress').max = exhibits.length;
-    $('progress-label').textContent = `${count} / ${exhibits.length} fragments`;
+    $('progress-label').textContent = `${count} / ${exhibits.length} pages`;
     $('reset-progress').disabled = count === 0;
-    let message = 'Ouvrez une archive pour conserver votre premier fragment.';
-    if (count) message = 'Les fragments conservés apparaissent dans votre carnet.';
-    if (count === exhibits.length) message = 'Toutes les archives ont été préservées.';
+    let message = 'Ouvrez une archive pour débloquer votre première page.';
+    if (count) message = 'Le journal garde les archives dans votre ordre de découverte.';
+    if (count === exhibits.length) message = 'Votre journal est complet.';
     if (!storageAvailable) message += ' La progression est conservée pour cette session seulement.';
     $('mission-message').textContent = message;
     $('memory-grid').innerHTML = exhibits
@@ -226,7 +226,7 @@
 
   function beginMission() {
     if (state.saved.length) {
-      showCarnet({ mission: true });
+      showCarnet();
       return;
     }
     const firstMemory = exhibitsById.get('webb') ?? exhibits[0];
@@ -274,24 +274,30 @@
       <button class="outline" data-tour="next">${last ? 'Terminer la visite' : 'Suivant'}</button>`;
   }
 
-  function archiveActions(exhibit, saved, { guided, mission }) {
-    const label = saved
-      ? 'Fragment conservé'
-      : mission
-        ? 'Préserver ce souvenir'
-        : 'Conserver ce fragment';
+  function archiveActions(exhibit, { guided, fromJournal }) {
     return `
       <div class="actions">
-        <button class="primary" data-save="${exhibit.id}" ${saved ? 'disabled' : ''}>${label}</button>
-        ${mission ? '<button class="outline" type="button" data-mission-carnet hidden>Voir mon carnet</button>' : ''}
+        <button class="outline" type="button" value="${exhibit.id}" data-open-journal>${fromJournal ? 'Retour au journal' : 'Voir mon journal'}</button>
         ${guided ? tourNavigation() : ''}
       </div>
-      <p id="save-feedback" role="status" class="small"></p>
     `;
   }
 
-  function showExhibit(exhibit, { guided = false, mission = false } = {}) {
-    const actions = archiveActions(exhibit, isSaved(exhibit.id), { guided, mission });
+  function unlockPage(id) {
+    if (isSaved(id)) return;
+    state.saved.push(id);
+    const persisted = save();
+    updateProgress();
+    renderExhibits();
+    if (modalOrigin?.dataset.exhibit)
+      modalOrigin = $('exhibits').querySelector(`[data-exhibit="${modalOrigin.dataset.exhibit}"]`);
+    announce(
+      persisted ? 'Une page a été ajoutée au journal.' : 'Page débloquée pour cette session.',
+    );
+  }
+
+  function showExhibit(exhibit, { guided = false, mission = false, fromJournal = false } = {}) {
+    const actions = archiveActions(exhibit, { guided, fromJournal });
     showDialog(`
       ${guided ? `<p class="eyebrow">Visite guidée · ${tourIndex + 1} sur ${exhibits.length}</p>` : ''}
       ${mission ? '<p class="eyebrow">Le premier souvenir</p>' : ''}
@@ -299,13 +305,13 @@
       <h2 id="modal-title">${exhibit.title}</h2>
       ${archiveImage(exhibit)}
       <p class="photo-caption"></p>
-      ${mission ? actions : ''}
       <p>${exhibit.detail}</p>
       <h3>Pourquoi cela compte</h3><p>${exhibit.impact}</p>
       <h3>Que faire dès 2026 ?</h3><p>${exhibit.action}</p>
       ${archiveSource(exhibit)}
-      ${mission ? '' : actions}
+      ${actions}
     `);
+    unlockPage(exhibit.id);
     const photo = photoCredits[`event:${exhibit.id}`];
     const note = exhibit.era === 'future' ? 'Photo d’illustration · ' : 'Image documentaire · ';
     content.querySelector('.photo-caption').append(note, photoLink(photo.label, photo.source));
@@ -316,20 +322,57 @@
     if (exhibit) showExhibit(exhibit);
   }
 
-  function showCarnet({ mission = false } = {}) {
-    const saved = exhibits.filter((exhibit) => isSaved(exhibit.id));
-    const list = saved
-      .map(
-        (exhibit) =>
-          `<li><button class="outline" data-carnet="${exhibit.id}">${exhibit.year} · ${exhibit.title}</button></li>`,
-      )
-      .join('');
+  function journalIndex(selected) {
+    const pages = state.saved.map((id, i) => {
+      const exhibit = exhibitsById.get(id);
+      return `<option value="${id}" ${id === selected ? 'selected' : ''}>${i + 1}. ${exhibit.title}</option>`;
+    });
+    return `
+      <label class="journal-index">
+        <span>Table des pages</span>
+        <select data-journal-index>${pages.join('')}</select>
+      </label>
+    `;
+  }
+
+  function journalPage(exhibit, index) {
+    return `
+      <article class="journal-page" aria-labelledby="journal-page-title">
+        <div class="journal-page-meta">
+          <span>${roomsById.get(exhibit.room).name} · ${exhibit.year}</span>
+          <span>Page ${String(index + 1).padStart(2, '0')}</span>
+        </div>
+        <h3 id="journal-page-title" tabindex="-1">${exhibit.title}</h3>
+        ${archiveImage(exhibit)}
+        <p>${exhibit.summary}</p>
+        <button type="button" class="outline" data-journal-archive="${exhibit.id}">Relire l’archive</button>
+      </article>
+    `;
+  }
+
+  function showCarnet(id = state.saved.at(-1), focusSelector) {
+    const index = state.saved.indexOf(id);
+    const missing = exhibits.length - state.saved.length;
     showDialog(`
-      <h2 id="modal-title">Carnet de mémoire</h2>
-      <p>${saved.length} / ${exhibits.length} fragments conservés.</p>
-      ${list ? '<ul>' + list + '</ul>' : '<p>Ouvrez une archive pour conserver votre premier fragment.</p>'}
-      ${mission ? '<div class="actions"><a class="primary" href="#salles" data-explore>Explorer les salles</a></div>' : ''}
+      <h2 id="modal-title">Journal de mémoire</h2>
+      <p class="journal-progress">${state.saved.length} / ${exhibits.length} pages ouvertes${missing ? ` · ${missing} à découvrir` : ''}</p>
+      ${
+        index >= 0
+          ? `
+        ${journalIndex(id)}
+        ${journalPage(exhibitsById.get(id), index)}
+        <nav class="journal-pagination" aria-label="Tourner les pages du journal">
+          <button type="button" class="outline" data-journal-turn="previous" value="${state.saved[index - 1] ?? ''}" ${index === 0 ? 'disabled' : ''}>← Précédente</button>
+          <button type="button" class="outline" data-journal-turn="next" value="${state.saved[index + 1] ?? ''}" ${index === state.saved.length - 1 ? 'disabled' : ''}>Suivante →</button>
+        </nav>
+      `
+          : '<p class="journal-empty">Journal vierge. Ouvrez votre première archive dans la galerie ou dans la chronologie.</p>'
+      }
     `);
+    if (focusSelector) {
+      const control = content.querySelector(focusSelector + ':not(:disabled)');
+      (control ?? $('journal-page-title'))?.focus();
+    }
   }
 
   function showSettings() {
@@ -349,29 +392,6 @@
     );
   }
 
-  function saveFragment(button) {
-    const id = button.dataset.save;
-    if (isSaved(id)) return;
-    state.saved.push(id);
-    const persisted = save();
-    updateProgress();
-    renderExhibits();
-    if (modalOrigin?.dataset.exhibit === id)
-      modalOrigin = $('exhibits').querySelector(`[data-exhibit="${id}"]`);
-    button.textContent = 'Fragment conservé';
-    button.disabled = true;
-    $('save-feedback').textContent = persisted
-      ? 'Fragment ajouté à votre carnet.'
-      : 'Fragment ajouté pour cette session.';
-    const next = content.querySelector('[data-mission-carnet]');
-    if (next) {
-      next.hidden = false;
-      next.focus();
-      return;
-    }
-    $('close-modal').focus();
-  }
-
   function changeTour(direction) {
     if (direction === 'next' && tourIndex === exhibits.length - 1) {
       showDialog(
@@ -389,20 +409,21 @@
       modal.close();
       return;
     }
-    if (event.target.closest('[data-explore]')) {
-      modalOrigin = $('salles-title');
-      modal.close();
-      return;
-    }
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.dataset.save) saveFragment(button);
     if (button.dataset.tour) changeTour(button.dataset.tour);
-    if (button.dataset.carnet) openExhibit(button.dataset.carnet);
-    if (button.hasAttribute('data-mission-carnet')) showCarnet({ mission: true });
+    if (button.dataset.journalTurn)
+      showCarnet(button.value, `[data-journal-turn="${button.dataset.journalTurn}"]`);
+    if (button.dataset.journalArchive)
+      showExhibit(exhibitsById.get(button.dataset.journalArchive), { fromJournal: true });
+    if (button.hasAttribute('data-open-journal')) showCarnet(button.value);
   }
 
-  function updateSetting(event) {
+  function handleDialogChange(event) {
+    if (event.target.hasAttribute('data-journal-index')) {
+      showCarnet(event.target.value, '[data-journal-index]');
+      return;
+    }
     const key = event.target.dataset.setting;
     if (!key || !Object.hasOwn(state.settings, key)) return;
     state.settings[key] = event.target.checked;
@@ -411,7 +432,7 @@
   }
 
   function resetProgress() {
-    if (!confirm('Effacer tous les fragments conservés ?')) return;
+    if (!confirm('Effacer toutes les pages du journal ?')) return;
     state.saved = [];
     save();
     updateProgress();
@@ -450,7 +471,8 @@
   }
 
   function renderQuiz() {
-    $('quiz-box').innerHTML = quizIndex >= quiz.length ? quizResult() : quizQuestion(quiz[quizIndex]);
+    $('quiz-box').innerHTML =
+      quizIndex >= quiz.length ? quizResult() : quizQuestion(quiz[quizIndex]);
   }
 
   function handleQuizAction(event) {
@@ -487,7 +509,8 @@
   function bindCatalogue() {
     $('rooms').addEventListener('click', chooseRoom);
     $('archive-filters').addEventListener('submit', (event) => event.preventDefault());
-    for (const field of Object.values(filterFields)) field.addEventListener('input', renderExhibits);
+    for (const field of Object.values(filterFields))
+      field.addEventListener('input', renderExhibits);
     $('active-filters').addEventListener('click', removeFilter);
     $('clear').addEventListener('click', clearCatalogue);
     $('exhibits').addEventListener('click', openArchiveFromCatalogue);
@@ -499,7 +522,7 @@
       tourIndex = 0;
       showExhibit(exhibits[tourIndex], { guided: true });
     });
-    $('open-carnet').addEventListener('click', showCarnet);
+    $('open-carnet').addEventListener('click', () => showCarnet());
     $('settings').addEventListener('click', showSettings);
     $('photo-credits').addEventListener('click', showPhotoCredits);
     $('close-modal').addEventListener('click', () => modal.close());
@@ -508,12 +531,12 @@
       modalOrigin = null;
     });
     content.addEventListener('click', handleDialogAction);
-    content.addEventListener('change', updateSetting);
+    content.addEventListener('change', handleDialogChange);
   }
 
   window.MemoriaUI = {
     openExhibit,
-    openCarnet: showCarnet,
+    openCarnet: () => showCarnet(),
     reducedMotion,
     auditSnapshot,
     isModalOpen: () => modal.open || $('dd-dialog').open || $('arcade-dialog').open,
