@@ -15,8 +15,17 @@
     <script defer src="assets/photo-credits.js"></script>
     <script defer src="js/app.js"></script>
     <script defer src="js/detective.js"></script>
+    <script defer src="js/arcade.js"></script>
     <script defer src="assets/sculpture.js"></script>
     <script defer src="js/architecture.js"></script>
+    <script defer src="js/museum-navigation.js"></script>
+    <script defer src="js/museum-shaders.js"></script>
+    <script defer src="js/museum-textures.js"></script>
+    <script defer src="js/museum-scene.js"></script>
+    <script defer src="js/museum-canvas.js"></script>
+    <script defer src="js/museum-renderer.js"></script>
+    <script defer src="js/museum-map.js"></script>
+    <script defer src="js/museum-controls.js"></script>
     <script defer src="js/museum3d.js"></script>
     <link rel="stylesheet" href="css/museum3d.css" />
     <link rel="stylesheet" href="css/detective.css" />
@@ -28,6 +37,9 @@
       <nav aria-label="Navigation principale">
         <a href="#salles">Salles</a><a href="#chronologie">Archives</a><a href="#mission">Carnet</a
         ><a href="#quiz">Quiz</a>
+        <button class="nav-action" type="button" data-enter-3d data-destination="arcade">
+          Arcade
+        </button>
       </nav>
       <button id="settings" class="subtle" type="button" aria-label="Options d'accessibilité">
         Accessibilité
@@ -67,7 +79,12 @@
           <p>De 2006 à 2046</p>
         </header>
         <div class="archive-tools">
-          <form class="filters" id="archive-filters" role="search" aria-label="Filtrer les archives">
+          <form
+            class="filters"
+            id="archive-filters"
+            role="search"
+            aria-label="Filtrer les archives"
+          >
             <label class="filter-search"
               >Rechercher<input id="search" type="search" placeholder="Ex. Webb, énergie, vaccin"
             /></label>
@@ -92,7 +109,9 @@
           <div class="dd-result">
             <p id="result-count" role="status"></p>
             <div class="result-actions">
-              <button id="clear" class="text-action" type="button" disabled>Effacer les filtres</button>
+              <button id="clear" class="text-action" type="button" disabled>
+                Effacer les filtres
+              </button>
               <button class="outline" id="dd-verify" type="button" aria-haspopup="dialog">
                 Vérifier le compteur
               </button>
@@ -166,20 +185,20 @@
     </dialog>
     <dialog id="arcade-dialog" aria-labelledby="arcade-title">
       <header class="arcade-header">
-        <h2 id="arcade-title">Borne d’arcade</h2>
+        <h2 id="arcade-title">Pingu au relais polaire</h2>
         <a
           id="arcade-link"
           href="https://maxime-santarelli.github.io/Video-game-for-Kernel-Panic-Systems/"
           target="_blank"
           rel="noopener noreferrer"
-          >Ouvrir le jeu dans un nouvel onglet</a
+          >Ouvrir dans un nouvel onglet</a
         >
         <button id="arcade-exit" class="outline" type="button" autofocus>Quitter le jeu</button>
       </header>
       <iframe
         id="arcade-frame"
-        title="Jeu de plateforme de la borne d’arcade"
-        sandbox="allow-scripts allow-same-origin"
+        title="Pingu — Relais polaire"
+        sandbox="allow-scripts allow-same-origin allow-forms"
         referrerpolicy="no-referrer"
       ></iframe>
     </dialog>
@@ -206,13 +225,17 @@
           ><label for="m3-jump">Accès direct</label
           ><select id="m3-jump">
             <option value="hall">Hall central</option></select
-          ><button id="m3-verify" type="button" aria-haspopup="dialog">Vérifier les archives</button>
+          ><button id="m3-verify" type="button" aria-haspopup="dialog">
+            Vérifier les archives
+          </button>
         </div>
       </details>
       <div class="m3-cross" aria-hidden="true">+</div>
       <div class="m3-caption">
         <div id="m3-hint" role="status">Approchez-vous d’une archive.</div>
-        <button id="m3-read" disabled><span id="m3-action">Lire l’archive</span> <kbd>E</kbd></button>
+        <button id="m3-read" disabled>
+          <span id="m3-action">Lire l’archive</span> <kbd>E</kbd>
+        </button>
       </div>
       <div class="m3-bottom">
         <div class="m3-help">
